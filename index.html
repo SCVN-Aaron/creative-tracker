@@ -989,7 +989,7 @@ const I18N={
   weekPicker:"Tuần", whyTitle:"Vì sao tuần này nhiều / ít hơn",
   btn:{total:"Tổng đội",per:"Trung bình / người",month:"Trung bình tháng",mtotal:"Tổng tháng"},
   mo2:{title:"Số creative sản xuất trong tháng", creator:"Creator", total:"Tổng đội", weeks:"Số kỳ đã xong", now:"Tháng này", wk:"tuần", projCol:m=>`${m} dự kiến`,
-      projNote:(m,sum,w,q,etc,eq)=>`Dự kiến ${m} theo KPI: ${sum} creative cho ${w} tuần (${q} video/người/tuần, riêng ${etc} làm ETC là ${eq}; người mới tuần đầu 2, tuần thứ hai 6, sau đó ${q}). Chỉ là dự kiến, không dùng số thực tế và không trừ nghỉ phép.`, ongoing:w=>`${w} đang làm nên chưa cộng vào tổng tháng — hết tuần mới cộng.`},
+      projNote:(m,sum,w,q,etc,eq)=>`Dự kiến ${m} theo KPI: ${sum} creative cho ${w} tuần (${q} video/người/tuần, riêng ${etc} làm ETC là ${eq}; người mới tuần đầu 2, tuần thứ hai 6, sau đó ${q}). Có tính các tuần điều chỉnh cả đội (nghỉ lễ, test tool…); chỉ là dự kiến, không dùng số thực tế và không trừ nghỉ phép riêng.`, ongoing:w=>`${w} đang làm nên chưa cộng vào tổng tháng — hết tuần mới cộng.`},
   title:{total:"số video mỗi tuần",per:"số video mỗi người, theo tuần",
          month:"trung bình mỗi tuần, gộp theo tháng", mtotal:"tổng số creative mỗi tháng"},
   wk:d=>`Tuần ${d}`, mo:(n,raw)=>raw,
@@ -1086,7 +1086,7 @@ const I18N={
   weekPicker:"Week", whyTitle:"Why this week ran high or low",
   btn:{total:"Team total",per:"Average per person",month:"Monthly average",mtotal:"Monthly total"},
   mo2:{title:"Creatives produced per month", creator:"Creator", total:"Team total", weeks:"Finished periods", now:"This month", wk:"wk", projCol:m=>`${m} forecast`,
-      projNote:(m,sum,w,q,etc,eq)=>`${m} forecast at KPI: ${sum} creatives over ${w} weeks (${q} videos per person per week, ${eq} for ${etc} on ETC; new members 2 in week one, 6 in week two, then ${q}). A plan only — actual numbers and leave are not used.`, ongoing:w=>`${w} is still in progress, so it is not in the monthly total yet — it is added once the week ends.`},
+      projNote:(m,sum,w,q,etc,eq)=>`${m} forecast at KPI: ${sum} creatives over ${w} weeks (${q} videos per person per week, ${eq} for ${etc} on ETC; new members 2 in week one, 6 in week two, then ${q}). Team-wide adjusted weeks (holidays, tool tests…) are included; a plan only — actual numbers and individual leave are not used.`, ongoing:w=>`${w} is still in progress, so it is not in the monthly total yet — it is added once the week ends.`},
   title:{total:"videos per week",per:"videos per person, by week",
          month:"weekly average, grouped by month", mtotal:"total creatives per month"},
   wk:d=>`Week ${d}`, mo:(n,raw)=>MONTH_EN[n]||raw,
@@ -1183,7 +1183,7 @@ const I18N={
   weekPicker:"주차", whyTitle:"이번 주가 많거나 적었던 이유",
   btn:{total:"팀 합계",per:"1인 평균",month:"월 평균",mtotal:"월 합계"},
   mo2:{title:"월별 제작 크리에이티브 수", creator:"크리에이터", total:"팀 합계", weeks:"완료된 기간", now:"이번 달", wk:"주", projCol:m=>`${m} 예상`,
-      projNote:(m,sum,w,q,etc,eq)=>`KPI 기준 ${m} 예상: ${w}주 동안 ${sum}개 (1인 주당 ${q}개, ETC ${etc}는 ${eq}개, 신규 인원 1주차 2개·2주차 6개 이후 ${q}개). 예상치일 뿐 실제 수치와 휴가는 반영하지 않습니다.`, ongoing:w=>`${w}은(는) 진행 중이라 월 합계에 아직 포함되지 않습니다 — 주가 끝나면 포함됩니다.`},
+      projNote:(m,sum,w,q,etc,eq)=>`KPI 기준 ${m} 예상: ${w}주 동안 ${sum}개 (1인 주당 ${q}개, ETC ${etc}는 ${eq}개, 신규 인원 1주차 2개·2주차 6개 이후 ${q}개). 팀 전체 조정 주(공휴일, 툴 테스트 등)는 반영하며, 예상치일 뿐 실제 수치와 개인 휴가는 반영하지 않습니다.`, ongoing:w=>`${w}은(는) 진행 중이라 월 합계에 아직 포함되지 않습니다 — 주가 끝나면 포함됩니다.`},
   title:{total:"주별 영상 수",per:"주별 1인당 영상 수",month:"월별 주 평균",mtotal:"월별 크리에이티브 합계"},
   wk:d=>`${d} 주`, mo:(n,raw)=>`${n}월`,
   grand:"완료한 영상", firstWeek:"기록의 첫 주",
@@ -3092,11 +3092,14 @@ function monthProjection(t){
     // game chỉ tiêu riêng (Hypereels 24): kỳ đã có thì xem Notion/lịch, tuần sau đó xem lịch
     const gq=idx<=last?gameQuotaOf(n,idx):(lastSt?gameQuotaOf(n,-1,new Date(lastSt.getTime()+(idx-last)*7*864e5)):null);
     if(gq!==null) return gq;
-    if(n===t.etc) return t.etcQuota||t.quota;
+    // tuần điều chỉnh cả đội (tạm dừng, nghỉ lễ, test tool…): kỳ đã có thì theo kỳ, tuần sau đó theo ngày
+    const adj=idx<=last?weekAdj(idx):(lastSt?excIn(new Date(lastSt.getTime()+(idx-last)*7*864e5),new Date(lastSt.getTime()+(idx-last+1)*7*864e5)).adj:null);
+    if(adj&&adj.pause) return 0;
+    if(n===t.etc) return Math.max(0,(t.etcQuota||t.quota)+(adj?adj.bonusEtc||0:0));
     const arr=t.people[n]||[], first=arr.findIndex(v=>v!==null&&v!==undefined);
     if(first<0||idx<first) return 0;                      // chưa vào đội
     const r=first>0?idx-first:RAMP.length;
-    return r<RAMP.length?RAMP[r]:t.quota;
+    return r<RAMP.length?RAMP[r]:Math.max(0,t.quota+(adj?adj.bonus||0:0));
   };
   const per={}; let sum=0, rest=0;
   names.forEach(n=>{ per[n]=slots.reduce((s,idx)=>s+kpi(n,idx),0); sum+=per[n];
