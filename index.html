@@ -2657,11 +2657,12 @@ function excDate(v){
 const excNum=v=>{ const n=parseFloat(String(v||"").replace(/[−–]/g,"-").replace(",",".")); return isFinite(n)?n:null; };
 function parseExc(t){ return excRows(parseCSV(t)); }
 // Tên kỳ trên Notion của các tuần tạm dừng (để tracker có tuần đó dù Notion không có task)
-const PAUSE_PERIODS=["[W4] Nov W4 (11/23~)","[W1] Dec W1 (11/30~)"];
+const PAUSE_PERIODS=["[W4] Nov W4 (11/23~)"];
 // Tuần cả đội không làm task video (ghi sẵn trong tool, không cần nhập vào Sheet). Sheet có dòng ALL cùng tuần thì lấy dòng của Sheet.
 const EXC_FIXED=[
   {Week:"2026-11-23", Creator:"ALL", Pause:"1", Note:"Test Playable Studio — không làm task video", "Note EN":"Playable Studio test — no video tasks", "Note KO":"Playable Studio 테스트 — 영상 작업 없음"},
-  {Week:"2026-11-30", Creator:"ALL", Pause:"1", Note:"Test Playable Studio — không làm task video", "Note EN":"Playable Studio test — no video tasks", "Note KO":"Playable Studio 테스트 — 영상 작업 없음"},
+  // Tuần 30/11: test Playable Studio tới thứ 3, làm task video lại từ thứ 4 (02/12) → theo Notion: 4 video/người (8−4), ETC 6 (12−6)
+  {Week:"2026-11-30", Creator:"ALL", "Team change":"-4", "ETC change":"-6", Note:"Test Playable Studio T2–T3, làm task video lại từ T4 (02/12) — chỉ tiêu 4 video (ETC 6)", "Note EN":"Playable Studio test Mon–Tue, video tasks resume Wed (02/12) — target 4 videos (ETC 6)", "Note KO":"월–화 Playable Studio 테스트, 수요일(02/12)부터 영상 작업 재개 — 목표 4개 (ETC 6개)"},
 ];
 function excRows(list){
   const rows=excRowsOf(list), wk=d=>{ const x=new Date(d); x.setDate(x.getDate()-((x.getDay()+6)%7)); return x.toDateString(); };
@@ -2674,9 +2675,9 @@ function renderPauseNote(){
   const now=new Date(), L=LANG==="ko"?"ko":LANG==="vi"?"vi":"en";
   const items=excRowsOf(EXC_FIXED).filter(r=>r.date.getTime()+7*864e5>now.getTime());
   const fmt=d=>String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0");
-  const head={vi:"Tạm dừng task video:",en:"Video tasks paused:",ko:"영상 작업 일시 중단:"}[L], wk={vi:"tuần",en:"week of",ko:"주"}[L];
-  const groups=new Map(); items.forEach(r=>{ const t=r.note[L]; if(!groups.has(t)) groups.set(t,[]); groups.get(t).push(r.date); });
-  el.innerHTML=[...groups].map(([t,ds])=>`<b>${escH(head)}</b>${escH(ds.map(d=>L==="ko"?fmt(d)+" "+wk:wk+" "+fmt(d)).join(" · "))} — ${escH(t)}`).join("<br>");
+  const heads={vi:["Tạm dừng task video:","Lịch đặc biệt:"],en:["Video tasks paused:","Schedule change:"],ko:["영상 작업 일시 중단:","일정 변경:"]}[L], wk={vi:"tuần",en:"week of",ko:"주"}[L];
+  const groups=new Map(); items.forEach(r=>{ const t=r.note[L]; if(!groups.has(t)) groups.set(t,{head:heads[r.pause?0:1],ds:[]}); groups.get(t).ds.push(r.date); });
+  el.innerHTML=[...groups].map(([t,{head,ds}])=>`<b>${escH(head)}</b>${escH(ds.map(d=>L==="ko"?fmt(d)+" "+wk:wk+" "+fmt(d)).join(" · "))} — ${escH(t)}`).join("<br>");
   el.hidden=!items.length;
 }
 function excRowsOf(list){
@@ -2685,7 +2686,7 @@ function excRowsOf(list){
     const d=excDate(g("Week")), who=g("Creator").trim(); if(!d||!who) return null;
     const note=g("Note"), note3={vi:note, en:g("Note EN")||note, ko:g("Note KO")||note};
     return {date:d, all:EXC_ALL.test(who), name:who, days:excNum(g("Days off")), target:excNum(g("Target")),
-      support:excNum(g("Dev/Art")), change:excNum(g("Team change")), pause:/^(1|true|yes|x|pause)$/i.test(String(g("Pause")).trim()), note:note3, hasNote:!!(note||g("Note EN")||g("Note KO"))};
+      support:excNum(g("Dev/Art")), change:excNum(g("Team change")), changeEtc:excNum(g("ETC change")), pause:/^(1|true|yes|x|pause)$/i.test(String(g("Pause")).trim()), note:note3, hasNote:!!(note||g("Note EN")||g("Note KO"))};
   }).filter(Boolean);
 }
 // Các dòng ngoại lệ rơi vào kỳ i (từ ngày bắt đầu kỳ i tới trước kỳ sau; kỳ cuối = 7 ngày)
@@ -2698,7 +2699,7 @@ function excIn(st,en){
   const out={leave:{},adj:null};
   EXC_ROWS.filter(r=>r.date>=st&&r.date<en).forEach(r=>{
     if(r.all){ const c=r.change||0;
-      out.adj={bonus:r.pause?0:c, bonusEtc:r.pause?0:c, pause:r.pause, note:r.hasNote?r.note:{vi:"Điều chỉnh chỉ tiêu",en:"Target adjustment",ko:"목표 조정"}}; }
+      out.adj={bonus:r.pause?0:c, bonusEtc:r.pause?0:(r.changeEtc??c), pause:r.pause, note:r.hasNote?r.note:{vi:"Điều chỉnh chỉ tiêu",en:"Target adjustment",ko:"목표 조정"}}; }
     else { const n=r.days;
       out.leave[r.name.toLowerCase()]={name:r.name, days:n||0, quota:r.target, support:r.support,
         note:r.hasNote?r.note:{vi:n?`Nghỉ ${n} ngày`:"Chỉ tiêu riêng",en:n?`Off ${n} day${n>1?"s":""}`:"Own target",ko:n?`${n}일 휴무`:"개별 목표"}}; }
