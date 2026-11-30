@@ -680,6 +680,11 @@
     <h2 class="ov-h" id="mo-title"></h2>
     <div class="ov-scroll"><table id="mo-table"></table></div>
     <p class="pm-note" id="mo-note" style="padding:0 18px 14px;margin:10px 0 0"></p>
+    <div id="mo-game" hidden>
+      <h2 class="ov-h" id="mo-game-title"></h2>
+      <div class="ov-scroll"><table id="mo-game-table"></table></div>
+      <p class="pm-note" id="mo-game-note" style="padding:0 18px 14px;margin:10px 0 0"></p>
+    </div>
   </div>
 
   <div class="members">
@@ -3104,7 +3109,8 @@ function monthProjection(t){
   names.forEach(n=>{ per[n]=slots.reduce((s,idx)=>s+kpi(n,idx),0); sum+=per[n];
     rest+=slots.filter(idx=>!done.includes(idx)).reduce((s,idx)=>s+kpi(n,idx),0); });
   const doneSum=done.reduce((s,i)=>s+totalOf(t,i),0);
-  return {k,month:m,total,doneWeeks:done.length,doneSum,rest,per,sum};
+  const slotStart=idx=>idx<=last?periodStart(WEEKS[idx].full):(lastSt?new Date(lastSt.getTime()+(idx-last)*7*864e5):null);
+  return {k,month:m,total,doneWeeks:done.length,doneSum,rest,per,sum,slots,kpi,slotStart,names};
 }
 function monthTotals(t){return MONTHS.map(m=>{const st=monthStats(t,m);return st?st.total:null})}
 function monthTargetSums(t){
@@ -3225,6 +3231,35 @@ function buildCharts(){
   renderHints();
 }
 // Bảng số creative từng người theo tháng — chỉ hiện ở chế độ "Tổng tháng"
+// Forecast theo game: lịch 4-Week Loop (SCHEDULE, tab 스케줄 của sheet 크리에이티브 제작 스케줄) × KPI từng người
+const GS_TXT={
+  vi:{title:m=>`Dự kiến ${m} theo game`, game:"Game", who:"Người làm", total:"Tổng", none:"Chưa có lịch", wk:d=>`Tuần ${d}`,
+      note:(m,n)=>`Theo lịch 4-Week Loop (sheet "크리에이티브 제작 스케줄", tab 스케줄) × KPI từng người, đã tính tuần tạm dừng/điều chỉnh cả đội. ${n?`${n} video chưa có lịch game.`:""}`},
+  en:{title:m=>`${m} forecast by game`, game:"Game", who:"Creators", total:"Total", none:"No schedule yet", wk:d=>`Week ${d}`,
+      note:(m,n)=>`From the 4-Week Loop schedule ("크리에이티브 제작 스케줄" sheet, 스케줄 tab) × each creator's KPI, with team-wide paused/adjusted weeks applied. ${n?`${n} videos have no game scheduled yet.`:""}`},
+  ko:{title:m=>`${m} 게임별 예상`, game:"게임", who:"담당", total:"합계", none:"일정 없음", wk:d=>`${d} 주`,
+      note:(m,n)=>`4-Week Loop 일정("크리에이티브 제작 스케줄" 시트, 스케줄 탭) × 담당자별 KPI, 팀 전체 중단/조정 주 반영. ${n?`게임 일정이 없는 영상 ${n}개.`:""}`}};
+function renderGameForecast(t,pj){
+  const box=document.getElementById("mo-game"); if(!box) return;
+  if(!pj||!SCHEDULE||!SCHEDULE.people.length){ box.hidden=true; return; }
+  const G=GS_TXT[LANG]||GS_TXT.en;
+  const fmt=d=>String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0");
+  // ô tuần duy nhất (kỳ gộp 2 tuần thì tách theo ngày)
+  const cols=[]; pj.slots.forEach((idx,j)=>{ let d=pj.slotStart(idx); if(!d) return;
+    if(j>0&&pj.slots[j-1]===idx) d=new Date(d.getTime()+7*864e5); cols.push({idx,d}); });
+  const games=new Map(), add=(g,c,v,n)=>{ if(!games.has(g)) games.set(g,{v:cols.map(()=>0),who:new Set()}); const x=games.get(g); x.v[c]+=v; if(v) x.who.add(n); };
+  cols.forEach((c,ci)=>pj.names.forEach(n=>{ const v=pj.kpi(n,c.idx); if(!v) return;
+    const g=schedGameOn(n,c.d); add(isBlank(g)?"":toNotionGame(g),ci,v,n); }));
+  const rows=[...games].sort((a,b)=>(!a[0])-(!b[0])||b[1].v.reduce((s,x)=>s+x,0)-a[1].v.reduce((s,x)=>s+x,0)||a[0].localeCompare(b[0]));
+  const tot=cols.map((_,ci)=>rows.reduce((s,[,x])=>s+x.v[ci],0)), cell=v=>`<td class="num">${v||'<span class="ov-empty">–</span>'}</td>`;
+  let h=`<thead><tr><th>${escH(G.game)}</th>${cols.map(c=>`<th class="num">${escH(G.wk(fmt(c.d)))}</th>`).join("")}<th class="num proj">${escH(G.total)}</th><th>${escH(G.who)}</th></tr></thead><tbody>`;
+  rows.forEach(([g,x])=>{ h+=`<tr><td>${g?escH(g):`<span class="ov-empty">${escH(G.none)}</span>`}</td>${x.v.map(cell).join("")}<td class="num proj"><b>${x.v.reduce((s,v)=>s+v,0)}</b></td><td style="color:var(--ink-2)">${escH([...x.who].sort().join(", "))}</td></tr>`; });
+  h+=`<tr class="grand"><td>${escH(G.total)}</td>${tot.map(v=>`<td class="num">${v}</td>`).join("")}<td class="num proj">${tot.reduce((s,v)=>s+v,0)}</td><td></td></tr>`;
+  document.getElementById("mo-game-title").textContent=G.title(moLabel(pj.month));
+  document.getElementById("mo-game-table").innerHTML=h+"</tbody>";
+  const none=games.get(""); document.getElementById("mo-game-note").textContent=G.note(moLabel(pj.month),none?none.v.reduce((s,v)=>s+v,0):0);
+  box.hidden=false;
+}
 function renderMonthTable(){
   const card=document.getElementById("mo-card");
   card.hidden=mode!=="mtotal";
@@ -3250,6 +3285,7 @@ function renderMonthTable(){
   h+=`<tr class="grand"><td>${L.total}</td>${ms.map(({m,k})=>`<td class="num${k===cur?" now":""}">${monthStats(t,m).total}</td>`).join("")}${pjTd(pj?pj.sum:"")}</tr>`;
   h+=`<tr class="mo-wk"><td>${L.weeks}</td>${ms.map(({m,k})=>`<td class="num${k===cur?" now":""}">${monthStats(t,m).weeks}</td>`).join("")}${pjTd(pj?`${pj.total} ${escH(L.wk)}`:"")}</tr>`;
   document.getElementById("mo-table").innerHTML=h+"</tbody>";
+  renderGameForecast(t,pj);
 }
 function refreshCharts(){
   renderMonthTable();
