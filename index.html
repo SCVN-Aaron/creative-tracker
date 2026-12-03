@@ -442,7 +442,7 @@
   #exc-dlg,#sub-dlg{border:1px solid var(--line);border-radius:12px;padding:0;background:var(--panel);color:var(--ink);width:min(1180px,96vw);max-height:92vh;box-shadow:0 10px 40px rgba(0,0,0,.35)}
   #exc-dlg [hidden],#sub-dlg [hidden]{display:none!important}
   #sub-dlg .sub-table input.nm{min-width:320px;font-size:11.5px}
-  #sub-dlg .sub-table input[data-f="folder"]{width:130px}
+  #sub-dlg .sub-table input[data-f="folder"],#sub-dlg .sub-table input[data-f="krfolder"]{width:120px}
   #exc-dlg::backdrop,#sub-dlg::backdrop{background:rgba(0,0,0,.55)}
   .exc-head{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);font-size:15px}
   .exc-body{padding:12px 16px 16px;display:grid;gap:12px}
@@ -2930,7 +2930,7 @@ function renderSubAdmin(){
   const pend=SUB_ADMIN.filter(r=>r.status==="pending");
   bulk.hidden=pend.length<2; document.getElementById("sub-approve-all").textContent=L.approveAll(pend.length);
   if(!pend.length){ t.innerHTML=`<tbody><tr><td class="dim" style="padding:12px 18px">${escH(L.noPending)}</td></tr></tbody>`; return; }
-  t.innerHTML=`<thead><tr>${L.adminCols.map(c=>`<th>${escH(c)}</th>`).join("")}</tr></thead><tbody>`+pend.map(r=>`<tr data-id="${escH(r.id)}"><td>${subDay(r.time)}</td><td>${escH(r.creator)}</td><td>${escH(r.game)}</td><td>${escH(r.number)}</td><td>${escH(r.w+"x"+r.h)} · ${escH(r.dur)}s<div class="dim">${escH(r.orig||"")}</div></td><td><input class="nm" data-f="name" value="${escH(r.name)}"></td><td><input data-f="folder" size="14" value="${escH(r.folderId||"")}" placeholder="auto"></td><td style="text-align:center"><input type="checkbox" data-f="kr" checked aria-label="Drive KR"></td><td><a href="https://drive.google.com/file/d/${encodeURIComponent(r.fileId)}/view" target="_blank" rel="noopener">${escH(L.view)}</a></td><td style="white-space:nowrap"><button type="button" class="sub-btn sm" data-act="approve">${escH(L.approve)}</button> <button type="button" class="sub-btn sm ghost" data-act="reject">${escH(L.reject)}</button></td></tr>`).join("")+"</tbody>";
+  t.innerHTML=`<thead><tr>${L.adminCols.map(c=>`<th>${escH(c)}</th>`).join("")}</tr></thead><tbody>`+pend.map(r=>`<tr data-id="${escH(r.id)}"><td>${subDay(r.time)}</td><td>${escH(r.creator)}</td><td>${escH(r.game)}</td><td>${escH(r.number)}</td><td>${escH(r.w+"x"+r.h)} · ${escH(r.dur)}s<div class="dim">${escH(r.orig||"")}</div></td><td><input class="nm" data-f="name" value="${escH(r.name)}"></td><td><input data-f="folder" size="14" value="${escH(r.folderId||"")}" placeholder="auto"></td><td style="white-space:nowrap"><input type="checkbox" data-f="kr" checked aria-label="Drive KR"> <input data-f="krfolder" size="12" placeholder="VN 제작 ID" value="${escH((subDriveRow(r.game)||{})["Videos folder"]||"")}"></td><td><a href="https://drive.google.com/file/d/${encodeURIComponent(r.fileId)}/view" target="_blank" rel="noopener">${escH(L.view)}</a></td><td style="white-space:nowrap"><button type="button" class="sub-btn sm" data-act="approve">${escH(L.approve)}</button> <button type="button" class="sub-btn sm ghost" data-act="reject">${escH(L.reject)}</button></td></tr>`).join("")+"</tbody>";
 }
 async function subPost(body){
   const r=await fetch(SUB_API,{method:"POST",body:JSON.stringify(body)});   // text/plain: không cần preflight CORS
@@ -3025,7 +3025,7 @@ subDlg.addEventListener("click",e=>{ if(e.target===subDlg) subDlg.close(); });
 document.getElementById("sub-pw-out").addEventListener("click",()=>{ SUB_PW=""; SUB_ADMIN=null; try{ sessionStorage.removeItem("ct-sub-pw"); }catch(e){} renderSubAdmin(); });
 async function subDecide(tr,act,note){
   const id=tr.dataset.id, val=k=>(tr.querySelector(`[data-f="${k}"]`)||{}).value||"", kr=tr.querySelector('[data-f="kr"]');
-  const j=await subPost({action:act, pw:SUB_PW, id, name:val("name"), folderId:val("folder"), kr:kr?kr.checked:true, note:note||""});
+  const j=await subPost({action:act, pw:SUB_PW, id, name:val("name"), folderId:val("folder"), krFolderId:val("krfolder"), kr:kr?kr.checked:true, note:note||""});
   if(j.kr&&j.kr!=="ok") throw new Error(ST().krWarn(j.kr));
 }
 document.getElementById("sub-admin").addEventListener("click",async e=>{
