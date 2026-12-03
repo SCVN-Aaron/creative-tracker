@@ -338,6 +338,9 @@ function showGameMap() {
   const rows = vnGames_().map(g => { const t = map[gk_(g.name)];
     return [g.name, t ? t.game : '', t ? (t.name || 'VN 제작') : 'KHÔNG CÓ VN 제작 — sẽ không chép', t ? 'https://drive.google.com/drive/folders/' + t.folderId : '']; });
   if (rows.length) sh.getRange(2, 1, rows.length, 4).setValues(rows);
+  else sh.getRange(2, 1, 1, 4).setValues([['(không đọc được thư mục game nào trên Drive VN — kiểm tra quyền truy cập Drive VN)', '', '', '']]);
+  sh.getRange(1, 6).setValue('Cập nhật: ' + new Date().toLocaleString() + ' · Drive VN: ' + rows.length + ' game · khớp VN 제작: ' + rows.filter(r => r[3]).length);
+  console.log('Game map: ' + rows.length + ' game trên Drive VN, ' + rows.filter(r => r[3]).length + ' game khớp "VN 제작" bên Hàn, ' + Object.keys(map).length + ' game bên Hàn có VN 제작');
   pendingId_();
 }
 // Chạy hàm này (chọn "setup" ở ô chọn hàm cạnh nút Debug → Run). Xong sẽ in link Sheet ở Execution log.
