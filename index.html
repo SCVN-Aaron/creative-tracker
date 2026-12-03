@@ -2691,7 +2691,7 @@ const SUB_TXT={
     e==="origin"?"trang này không được phép nộp — mở tool từ link GitHub (scvn-aaron.github.io)":
     e==="network"?"trình duyệt bị chặn khi gửi file lên Google Drive (mạng / tiện ích chặn / CORS)":
     /^upload 4/.test(e)?"Google Drive từ chối ("+e+")":e==="size"?"file quá lớn (tối đa 2 GB)":e==="busy"?"máy chủ đang quá tải, thử lại sau 1 giờ":e),
-  dupDrive:"số này đã có trên Drive", dupSub:"số này đã nộp", dupHere:"trùng số trong danh sách", noNum:"chưa có số",
+  dupDrive:"số này đã có trên Drive", openDrive:"xem file trên Drive ↗", dupSub:"số này đã nộp", dupHere:"trùng số trong danh sách", noNum:"chưa có số",
   mine:n=>`Video đã nộp${n?` — ${n}`:""}`, mineCols:["Ngày nộp","Game","Số","Khổ","Tên file","Trạng thái","Ghi chú"], none:"Chưa có video nào.",
   st:{pending:"Chờ duyệt", approved:"Đã duyệt", rejected:"Từ chối", failed:"Lỗi tải lên"},
   admin:"Duyệt video nộp", btn:"Duyệt video", pw:"Mật khẩu admin", login:"Mở", logout:"Đóng", wrongPw:"Sai mật khẩu.", locked:"Sai quá nhiều lần — thử lại sau 10 phút.",
@@ -2711,7 +2711,7 @@ const SUB_TXT={
     e==="origin"?"submitting isn't allowed from this page — open the tool from the GitHub link (scvn-aaron.github.io)":
     e==="network"?"the browser was blocked sending the file to Google Drive (network / blocker extension / CORS)":
     /^upload 4/.test(e)?"Google Drive refused ("+e+")":e==="size"?"file too large (max 2 GB)":e==="busy"?"server busy, try again in an hour":e),
-  dupDrive:"already on Drive", dupSub:"already submitted", dupHere:"duplicate in this list", noNum:"no number",
+  dupDrive:"already on Drive", openDrive:"open the file on Drive ↗", dupSub:"already submitted", dupHere:"duplicate in this list", noNum:"no number",
   mine:n=>`Submitted videos${n?` — ${n}`:""}`, mineCols:["Submitted","Game","No.","Size","File name","Status","Note"], none:"No videos yet.",
   st:{pending:"Waiting", approved:"Approved", rejected:"Rejected", failed:"Upload failed"},
   admin:"Approve submitted videos", btn:"Approve", pw:"Admin password", login:"Open", logout:"Close", wrongPw:"Wrong password.", locked:"Too many attempts — try again in 10 minutes.",
@@ -2731,7 +2731,7 @@ const SUB_TXT={
     e==="origin"?"이 페이지에서는 제출할 수 없음 — GitHub 링크(scvn-aaron.github.io)로 여세요":
     e==="network"?"브라우저가 구글 드라이브 전송을 차단함 (네트워크 / 차단 확장 프로그램 / CORS)":
     /^upload 4/.test(e)?"구글 드라이브가 거부함 ("+e+")":e==="size"?"파일이 너무 큼 (최대 2GB)":e==="busy"?"서버 과부하, 1시간 후 다시 시도":e),
-  dupDrive:"드라이브에 이미 있음", dupSub:"이미 제출함", dupHere:"목록 내 번호 중복", noNum:"번호 없음",
+  dupDrive:"드라이브에 이미 있음", openDrive:"드라이브에서 파일 보기 ↗", dupSub:"이미 제출함", dupHere:"목록 내 번호 중복", noNum:"번호 없음",
   mine:n=>`제출한 영상${n?` — ${n}`:""}`, mineCols:["제출일","게임","번호","사이즈","파일명","상태","메모"], none:"아직 영상이 없습니다.",
   st:{pending:"승인 대기", approved:"승인됨", rejected:"반려", failed:"업로드 실패"},
   admin:"제출 영상 승인", btn:"영상 승인", pw:"관리자 비밀번호", login:"열기", logout:"닫기", wrongPw:"비밀번호가 틀렸습니다.", locked:"시도 횟수 초과 — 10분 후 다시 시도하세요.",
@@ -2859,6 +2859,13 @@ function subAutoNums(){
   groups.forEach(g=>{ if(fixed(g)) return; const n=free[k++]||""; g.forEach(f=>f.num=n); });
 }
 const subGroupOf=f=>SUB_FILES.filter(x=>x.g!==undefined&&x.g===f.g);
+// Link file trên Drive đang dùng số này (cùng game, ưu tiên cùng khổ) — để creator / admin bấm xem
+function subDriveLink(f){
+  const k=gameKey(SUB_GAME), r=(DONE||[]).find(x=>(DRIVE_ALIAS[gameKey(x.game)]||gameKey(x.game))===k&&String(x.n)===String(+f.num));
+  if(!r) return "";
+  const id=r.links[subOrient(f)]||Object.values(r.links)[0];
+  return id?`https://drive.google.com/file/d/${encodeURIComponent(id)}/view`:"";
+}
 function subIssue(f){
   const L=ST(); if(f.bad) return L.unreadable; if(!f.num) return L.noNum;
   const k=gameKey(SUB_GAME), o=subOrient(f);
@@ -2898,7 +2905,7 @@ function renderSub(){
       const first=f.g!==undefined&&(i===0||SUB_FILES[i-1].g!==f.g), grp=first?subGroupOf(f):null;
       const miss=grp?["16x9","1x1","9x16"].filter(o=>!grp.some(x=>subOrient(x)===o)):[];
       const gcell=f.g===undefined?"<td></td>":first?`<td rowspan="${grp.length}" class="sub-g"><b>${f.g+1}</b>${miss.length?`<div class="warn">${escH(L.miss(miss.map(o=>({"16x9":"1920x1080","1x1":"1080x1080","9x16":"1080x1920"})[o]).join(", ")))}</div>`:""}${grp.filter(x=>subOrient(x)===subOrient(f)).length<grp.length&&new Set(grp.map(subOrient)).size<grp.length?`<div class="warn">${escH(L.dupSize)}</div>`:""}</td>`:"";
-      h+=`<tr class="${first&&i?"g0":""}">${gcell}<td>${escH(f.file.name)}<div class="dim">${(f.file.size/1048576).toFixed(1)} MB</div></td><td>${f.w?`${f.w}x${f.h}`:f.bad?"":escH(L.reading)}</td><td>${f.w?Math.round(f.dur)+"s":""}</td><td>${numSel}</td><td class="nm">${escH(nm)}${iss?`<div class="bad">${escH(iss)}</div>`:""}${f.w&&!["1920x1080","1080x1080","1080x1920"].includes(f.w+"x"+f.h)?`<div class="warn">${escH(L.oddSize)}</div>`:""}</td><td>${tail}</td></tr>`;
+      h+=`<tr class="${first&&i?"g0":""}">${gcell}<td>${escH(f.file.name)}<div class="dim">${(f.file.size/1048576).toFixed(1)} MB</div></td><td>${f.w?`${f.w}x${f.h}`:f.bad?"":escH(L.reading)}</td><td>${f.w?Math.round(f.dur)+"s":""}</td><td>${numSel}</td><td class="nm">${escH(nm)}${iss?`<div class="bad">${escH(iss)}${iss===L.dupDrive&&subDriveLink(f)?` · <a href="${subDriveLink(f)}" target="_blank" rel="noopener">${escH(L.openDrive)}</a>`:""}</div>`:""}${f.w&&!["1920x1080","1080x1080","1080x1920"].includes(f.w+"x"+f.h)?`<div class="warn">${escH(L.oddSize)}</div>`:""}</td><td>${tail}</td></tr>`;
     });
     ft.innerHTML=h+"</tbody>";
   }
