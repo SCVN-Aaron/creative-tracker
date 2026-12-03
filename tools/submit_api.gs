@@ -80,6 +80,9 @@ function log_(file, game, result, target) {
 // Apps Script chỉ xin quyền Drive đầy đủ khi trong code có gọi DriveApp → hàm này giữ quyền đó
 // (thiếu thì Drive báo 403 "insufficient authentication scopes"). Không cần chạy hàm này.
 function driveScope_() { return DriveApp.getRootFolder(); }
+// Chỉ có getRootFolder thì Google chỉ cấp quyền Drive "chỉ đọc" → ghi bị 403. Hàm dưới (KHÔNG BAO GIỜ chạy)
+// có lệnh tạo thư mục để Google cấp quyền Drive đầy đủ (đọc + ghi).
+function driveWriteScope_() { if (false) DriveApp.createFolder('never'); }
 function drv_(method, path, body) {
   const opt = { method: method, muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() } };
   if (body) { opt.contentType = 'application/json'; opt.payload = JSON.stringify(body); }
