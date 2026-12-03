@@ -165,6 +165,12 @@ function checkPw_(pw) {
 // GET ?action=list → danh sách đã nộp (không có link file); dashboard dùng để hiện trạng thái cho creator
 function doGet(e) {
   try {
+    // ?action=diag → kiểm tra quyền: script đang chạy với quyền Drive gì (không lộ mật khẩu / token)
+    if (e && e.parameter && e.parameter.action === 'diag') {
+      const info = JSON.parse(UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?access_token=' + ScriptApp.getOAuthToken(), { muteHttpExceptions: true }).getContentText() || '{}');
+      const scopes = String(info.scope || '').split(' ');
+      return out_({ ok: true, version: 'submit_api 2026-12-03b', driveFull: scopes.indexOf('https://www.googleapis.com/auth/drive') >= 0, scopes: scopes });
+    }
     return out_({ ok: true, rows: rows_().filter(r => r['Status'] !== 'uploading').map(pub_) });
   } catch (err) { return out_({ ok: false, error: String(err.message || err) }); }
 }
