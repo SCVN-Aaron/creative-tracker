@@ -2675,7 +2675,7 @@ function showView(v){
 
 // ---------------------------------------------------------------- Nộp video (creator nộp → admin duyệt → Drive)
 // Web App của tools/submit_api.gs. Trống = tab Nộp video chỉ hiện hướng dẫn cài đặt, chưa nộp được.
-const SUB_API="https://script.google.com/a/macros/supercent.vn/s/AKfycbwIetNZxQIi0bv9GeLqsaCLRoxcamJBgmsHl1uKeJzOvcAsMQ71CAKDQnMrcO1fMuEb-Q/exec";
+const SUB_API="https://script.google.com/macros/s/AKfycbwIetNZxQIi0bv9GeLqsaCLRoxcamJBgmsHl1uKeJzOvcAsMQ71CAKDQnMrcO1fMuEb-Q/exec";
 const SUB_TXT={
  vi:{tab:"Nộp video", title:"Nộp video lên Drive",
   intro:"Video được duyệt sẽ vào cả Drive VN (VN 제작) và Drive Hàn (영상) của game. Chọn tên, game và task rồi kéo thả tất cả video của tuần vào đây (cả 3 khổ 1920x1080 / 1080x1080 / 1080x1920, hoặc kéo nguyên thư mục) — không cần đổi tên file, không cần đăng nhập. Các file trùng tên gốc được gom thành 1 creative. Tool tự đọc khổ, thời lượng, gán số creative theo task Notion và đặt tên chuẩn. Video vào Drive sau khi admin duyệt.",
@@ -2684,7 +2684,7 @@ const SUB_TXT={
   drop:"Kéo thả video vào đây hoặc bấm để chọn (nhiều file một lúc)", needPick:"Chọn tên và game trước khi thêm video.",
   cols:["Creative","File gốc","Khổ","Thời lượng","Số creative","Tên mới",""], miss:s=>`thiếu khổ ${s}`, oddSize:"khổ không chuẩn (chuẩn: 1920x1080 / 1080x1080 / 1080x1920)", dupSize:"có 2 file cùng khổ", reading:"đang đọc…", unreadable:"không đọc được video",
   send:n=>`Gửi duyệt ${n} video`, clear:"Xoá danh sách", sending:(i,n)=>`Đang tải ${i}/${n}…`, sent:n=>`Đã gửi ${n} video — chờ admin duyệt.`,
-  err:e=>`Lỗi: ${e}`, noApi:"Chưa kết nối máy chủ nộp video (SUB_API) — admin cần cài tools/submit_api.gs.",
+  err:e=>/failed to fetch|networkerror|load failed/i.test(e)?"Không kết nối được máy chủ nộp video. Admin kiểm tra Apps Script: Deploy → Manage deployments → Who has access = Anyone.":`Lỗi: ${e}`, noApi:"Chưa kết nối máy chủ nộp video (SUB_API) — admin cần cài tools/submit_api.gs.",
   dupDrive:"số này đã có trên Drive", dupSub:"số này đã nộp", dupHere:"trùng số trong danh sách", noNum:"chưa có số",
   mine:n=>`Video đã nộp${n?` — ${n}`:""}`, mineCols:["Ngày nộp","Game","Số","Khổ","Tên file","Trạng thái","Ghi chú"], none:"Chưa có video nào.",
   st:{pending:"Chờ duyệt", approved:"Đã duyệt", rejected:"Từ chối", failed:"Lỗi tải lên"},
@@ -2699,7 +2699,7 @@ const SUB_TXT={
   drop:"Drop videos here or click to choose (several at once)", needPick:"Pick your name and game before adding videos.",
   cols:["Creative","Original file","Size","Duration","Creative no.","New name",""], miss:s=>`missing ${s}`, oddSize:"non-standard size (standard: 1920x1080 / 1080x1080 / 1080x1920)", dupSize:"two files with the same size", reading:"reading…", unreadable:"can't read this video",
   send:n=>`Submit ${n} video${n>1?"s":""} for approval`, clear:"Clear list", sending:(i,n)=>`Uploading ${i}/${n}…`, sent:n=>`Sent ${n} video${n>1?"s":""} — waiting for approval.`,
-  err:e=>`Error: ${e}`, noApi:"The submit server isn't connected yet (SUB_API) — the admin needs to set up tools/submit_api.gs.",
+  err:e=>/failed to fetch|networkerror|load failed/i.test(e)?"Can't reach the submit server. Admin: check Apps Script → Deploy → Manage deployments → Who has access = Anyone.":`Error: ${e}`, noApi:"The submit server isn't connected yet (SUB_API) — the admin needs to set up tools/submit_api.gs.",
   dupDrive:"already on Drive", dupSub:"already submitted", dupHere:"duplicate in this list", noNum:"no number",
   mine:n=>`Submitted videos${n?` — ${n}`:""}`, mineCols:["Submitted","Game","No.","Size","File name","Status","Note"], none:"No videos yet.",
   st:{pending:"Waiting", approved:"Approved", rejected:"Rejected", failed:"Upload failed"},
@@ -2714,7 +2714,7 @@ const SUB_TXT={
   drop:"영상을 여기에 끌어다 놓거나 클릭해서 선택 (여러 개 가능)", needPick:"영상을 추가하기 전에 이름과 게임을 고르세요.",
   cols:["크리에이티브","원본 파일","사이즈","길이","크리에이티브 번호","새 이름",""], miss:s=>`${s} 없음`, oddSize:"비표준 사이즈 (표준: 1920x1080 / 1080x1080 / 1080x1920)", dupSize:"같은 사이즈 파일 2개", reading:"읽는 중…", unreadable:"영상을 읽을 수 없음",
   send:n=>`영상 ${n}개 승인 요청`, clear:"목록 지우기", sending:(i,n)=>`업로드 중 ${i}/${n}…`, sent:n=>`영상 ${n}개 제출 — 승인 대기 중.`,
-  err:e=>`오류: ${e}`, noApi:"제출 서버가 아직 연결되지 않았습니다 (SUB_API) — 관리자가 tools/submit_api.gs 를 설정해야 합니다.",
+  err:e=>/failed to fetch|networkerror|load failed/i.test(e)?"제출 서버에 연결할 수 없습니다. 관리자: Apps Script → 배포 → 배포 관리 → 액세스 권한 = 모든 사용자 확인.":`오류: ${e}`, noApi:"제출 서버가 아직 연결되지 않았습니다 (SUB_API) — 관리자가 tools/submit_api.gs 를 설정해야 합니다.",
   dupDrive:"드라이브에 이미 있음", dupSub:"이미 제출함", dupHere:"목록 내 번호 중복", noNum:"번호 없음",
   mine:n=>`제출한 영상${n?` — ${n}`:""}`, mineCols:["제출일","게임","번호","사이즈","파일명","상태","메모"], none:"아직 영상이 없습니다.",
   st:{pending:"승인 대기", approved:"승인됨", rejected:"반려", failed:"업로드 실패"},
