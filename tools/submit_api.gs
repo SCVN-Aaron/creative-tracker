@@ -1,33 +1,20 @@
 /**
- * Creative Tracker — API cho tab "Nộp video" + đồng bộ Drive VN → Drive Hàn.
+ * Creative Tracker — API cho tab "Nộp video" trên dashboard.
  *
- * HAI DRIVE:
- *  - Drive VN  (VN_ROOT): thư mục của team VN, mỗi game 1 thư mục con, trong có 1.16x9 / 2.9x16 / 3.1x1.
- *    Video nộp, chờ duyệt, duyệt đều nằm ở đây.
- *  - Drive Hàn (KR_ROOT): CHỈ ĐƯỢC THÊM FILE vào thư mục tên "VN 제작" (hoặc "VN제작") của từng game.
- *    Script không bao giờ sửa / xoá / đổi tên / di chuyển gì bên Drive Hàn, không đụng thư mục nào khác
- *    (영상, 이미지, project, VN영상…). Mỗi lần chép đều kiểm tra lại tên thư mục đích trước khi ghi.
- *
- * LUỒNG:
- *  1. Creator nộp trên dashboard (không cần đăng nhập Google) → file vào "_Nộp video (chờ duyệt)" trên Drive VN.
- *  2. Admin duyệt (nút "Duyệt video" trên dashboard) → đổi tên chuẩn, chuyển vào thư mục game trên Drive VN
- *     (đúng thư mục khổ), rồi chép 1 bản sang "VN 제작" của game đó trên Drive Hàn.
+ * LUỒNG (đơn giản):
+ *  1. Creator nộp trên dashboard (không cần đăng nhập Google) → file vào thư mục tạm
+ *     "_Nộp video (chờ duyệt)" trên Drive VN (script tự tạo).
+ *  2. Admin bấm "Duyệt video" trên dashboard → Duyệt:
+ *       - Drive VN : đổi tên chuẩn, chuyển vào thư mục game, đúng thư mục khổ (1.16x9 / 2.9x16 / 3.1x1).
+ *       - Drive Hàn: chép 1 bản vào thư mục "VN 제작" của game (đúng thư mục khổ).
+ *         CHỈ ghi vào thư mục tên "VN 제작"/"VN제작"; không sửa / xoá / di chuyển gì khác bên Hàn.
  *     Từ chối → file chuyển vào _Nộp video (chờ duyệt)/_Rejected, kèm lý do.
- *  3. syncKR() chạy mỗi 15 phút: video MỚI do các bạn tự upload thẳng lên Drive VN cũng được chép sang
- *     "VN 제작" bên Hàn. File trùng tên bên Hàn → bỏ qua (không ghi đè, không chép đôi).
- *  Mọi lần chép / bỏ qua đều ghi vào tab "Sync log" của Sheet để anh kiểm tra.
  *
- * CÀI 1 LẦN (Sheet "Creative Tracker — Submissions" → Extensions → Apps Script):
- *  1. Xoá code cũ, dán toàn bộ file này → Save.
- *  2. Project Settings → Script properties: ADMIN_PASSWORD = mật khẩu admin (bắt buộc).
- *  3. Chạy hàm showGameMap() (Run → Allow) → mở tab "Game map" trong Sheet, xem game nào trên Drive VN
- *     khớp với "VN 제작" nào bên Hàn. Game ghi "KHÔNG CÓ VN 제작" sẽ không được chép.
- *  4. Chạy installSyncTrigger() 1 lần → tự đồng bộ mỗi 15 phút (chỉ video tạo từ lúc cài trở đi).
- *  5. Deploy → Manage deployments → Edit → Version: New version → Deploy (giữ nguyên link /exec).
- *     (Lần đầu: Deploy → New deployment → Web app · Execute as: Me · Who has access: Anyone.)
- *  Tắt đồng bộ: chạy removeSyncTrigger().
- *  Ghép tay 1 game (tên khác nhau giữa 2 drive): Script properties → GAME_MAP =
- *    {"tên game bên Drive VN":"ID thư mục VN 제작 bên Hàn"}  — thư mục đích vẫn phải tên "VN 제작"/"VN제작".
+ * CÀI 1 LẦN:
+ *  1. Dán toàn bộ file này vào Code.gs → Save.
+ *  2. Project Settings → Script properties: ADMIN_PASSWORD = mật khẩu admin.
+ *  3. Chọn hàm "setup" → Run → Allow (chỉ để cấp quyền, chạy vài giây).
+ *  4. Deploy → Manage deployments → Edit → Version: New version → Deploy (giữ nguyên link /exec).
  */
 const VN_ROOT = '19rcLTcHoOOsAUPHcdEkFSw8cvzDc_vMd';   // Drive VN: thư mục chứa các game
 const KR_ROOT = '1HD_G0IuI2ZySmDJ5YgbfsqqblnxKAvyi';   // Drive Hàn: thư mục chứa các game
@@ -142,50 +129,21 @@ function vnGameFolder_(game) {
 }
 
 // ---------------------------------------------------------------- Drive Hàn (chỉ "VN 제작")
-let KR_MAP_ = null;   // khoá game → {game, folderId (VN 제작), name}
-function krMap_() {
-  if (KR_MAP_) return KR_MAP_;
-  const c = CacheService.getScriptCache(), hit = c.get('krmap');   // dò 200+ thư mục game mất thời gian → nhớ 6 giờ
-  if (hit) { try { return (KR_MAP_ = JSON.parse(hit)); } catch (e) {} }
-  KR_MAP_ = {};
-  // Tìm thẳng mọi thư mục có chữ "VN" trên Drive Hàn (1–2 lần gọi), lọc đúng tên "VN 제작"/"VN제작",
-  // rồi đi ngược lên tới thư mục game (con trực tiếp của KR_ROOT). Nhanh hơn nhiều so với mở từng game.
-  const driveId = meta_(KR_ROOT).driveId, up = {};
-  const parentOf = id => up[id] !== undefined ? up[id] : (up[id] = (meta_(id).parents || [])[0] || null);
-  let token = '';
-  do {
-    const q = "mimeType='application/vnd.google-apps.folder' and trashed=false and name contains 'VN'";
-    const r = drv_('get', '/files?q=' + encodeURIComponent(q) + '&corpora=drive&driveId=' + driveId +
-      '&includeItemsFromAllDrives=true&pageSize=1000&fields=nextPageToken,files(id,name,parents)' + (token ? '&pageToken=' + token : ''));
-    (r.files || []).filter(f => KR_TARGET_RE.test(f.name)).forEach(f => {
-      let child = f.id, p = (f.parents || [])[0], guard = 0;
-      while (p && p !== KR_ROOT && guard++ < 3) { child = p; p = parentOf(p); }
-      if (p !== KR_ROOT || child === f.id) return;          // không nằm dưới thư mục game của Drive Hàn
-      const game = meta_(child).name, k = gk_(game);
-      if (k && !KR_MAP_[k]) KR_MAP_[k] = { game: game, folderId: f.id, name: f.name };
-    });
-    token = r.nextPageToken || '';
-  } while (token);
-  let over = {}; try { over = JSON.parse(prop_('GAME_MAP') || '{}'); } catch (e) {}
-  Object.keys(over).forEach(name => { KR_MAP_[gk_(name)] = { game: name + ' (GAME_MAP)', folderId: over[name], name: '' }; });
-  try { c.put('krmap', JSON.stringify(KR_MAP_), 21600); } catch (e) {}
-  return KR_MAP_;
-}
-// Thư mục khổ bên trong "VN 제작" của game; kiểm tra lại: đúng Drive Hàn, đúng tên VN 제작 → mới trả về
-function krSizeFolder_(game, w, h) {
-  const t = krMap_()[gk_(game)];
-  if (!t) return { err: 'no VN 제작 on Korea Drive' };
-  const m = meta_(t.folderId), root = meta_(KR_ROOT);
-  if (!KR_TARGET_RE.test(m.name)) return { err: 'target folder is not "VN 제작": ' + m.name };
-  if (m.driveId !== root.driveId) return { err: 'target folder is not on the Korea Drive' };
-  return { id: sizeFolder_(t.folderId, w, h), vn: t.folderId };
+// Thư mục khổ bên trong "VN 제작" (ID do dashboard gửi, lấy từ bản quét Drive). Kiểm tra trước khi ghi:
+// đúng tên "VN 제작"/"VN제작" và đúng nằm trên Drive Hàn — sai thì không ghi gì.
+function krSizeFolder_(krFolderId, w, h) {
+  if (!krFolderId) return { err: 'no VN 제작 folder for this game' };
+  const m = meta_(krFolderId), root = meta_(KR_ROOT);
+  if (!KR_TARGET_RE.test(m.name)) return { err: 'folder is "' + m.name + '", not "VN 제작" — skipped' };
+  if (m.driveId !== root.driveId) return { err: 'folder is not on the Korea Drive — skipped' };
+  return { id: sizeFolder_(krFolderId, w, h) };
 }
 // Chép 1 file sang Drive Hàn (chỉ thêm, không ghi đè). Trả 'ok' / 'exists' / lý do lỗi.
-function copyToKR_(fileId, name, game, w, h) {
+function copyToKR_(fileId, name, krFolderId, w, h, game) {
   try {
     if (!w || !h) { const m = String(name).match(/(\d{3,4})x(\d{3,4})/); if (m) { w = +m[1]; h = +m[2]; } }
     if (!w || !h) { log_(name, game, 'skip: unknown size'); return 'unknown size'; }
-    const t = krSizeFolder_(game, w, h);
+    const t = krSizeFolder_(krFolderId, w, h);
     if (t.err) { log_(name, game, 'skip: ' + t.err); return t.err; }
     if (children_(t.id, false).some(x => x.name === name)) { log_(name, game, 'skip: already there', t.id); return 'exists'; }
     const c = drv_('post', '/files/' + fileId + '/copy', { name: name, parents: [t.id] });
@@ -285,7 +243,7 @@ function approve_(b) {
   set_(r.row, 'Status', 'approved'); set_(r.row, 'Decided', new Date());
   let kr = 'off';
   if (b.kr !== false) {
-    kr = copyToKR_(r['File ID'], name, r['Game'], w, h);
+    kr = copyToKR_(r['File ID'], name, clean_(b.krFolderId, 80), w, h, r['Game']);
     if (/^ok:/.test(kr)) { set_(r.row, 'KR file ID', kr.slice(3)); kr = 'ok'; }
     else if (kr === 'exists') kr = 'ok';
     else set_(r.row, 'Note', 'KR: ' + kr);
@@ -303,55 +261,8 @@ function reject_(b) {
   return { ok: true };
 }
 
-// ---------------------------------------------------------------- Đồng bộ Drive VN → Drive Hàn (VN 제작)
-// Video MỚI (tạo sau lần chạy trước) ở bất kỳ đâu trong thư mục game trên Drive VN → chép sang "VN 제작"
-// của cùng game bên Hàn, đúng thư mục khổ. Bỏ qua thư mục chờ duyệt, TEST, Please Delete.
-function syncKR() {
-  const props = PropertiesService.getScriptProperties();
-  const started = new Date();
-  const since = props.getProperty('SYNC_SINCE') || new Date(started.getTime() - 15 * 60000).toISOString();
-  const root = meta_(VN_ROOT), pending = pendingId_(), cache = {};
-  const folder = id => cache[id] || (cache[id] = (f => ({ name: f.name, parent: (f.parents || [])[0] }))(meta_(id)));
-  let token = '', n = 0;
-  do {
-    const q = "mimeType contains 'video/' and trashed=false and createdTime > '" + since + "'";
-    const res = drv_('get', '/files?q=' + encodeURIComponent(q) + '&corpora=drive&driveId=' + root.driveId +
-      '&includeItemsFromAllDrives=true&pageSize=200&fields=nextPageToken,files(id,name,parents,videoMediaMetadata(width,height))' + (token ? '&pageToken=' + token : ''));
-    (res.files || []).forEach(f => {
-      const chain = []; let id = (f.parents || [])[0], guard = 0;
-      while (id && id !== VN_ROOT && guard++ < 12) { const m = folder(id); chain.push({ id: id, name: m.name }); id = m.parent; }
-      if (id !== VN_ROOT || !chain.length || chain.some(c => c.id === pending || SKIP_RE.test(c.name.trim()))) return;
-      const game = chain[chain.length - 1].name;
-      const v = f.videoMediaMetadata || {};
-      copyToKR_(f.id, f.name, game, +v.width, +v.height); n++;
-    });
-    token = res.nextPageToken || '';
-  } while (token && new Date() - started < 4.5 * 60000);   // dừng trước giới hạn 6 phút của Apps Script
-  if (!token) props.setProperty('SYNC_SINCE', started.toISOString());
-  console.log('syncKR: ' + n + ' new video(s) checked — see "Sync log"');
+// Chạy 1 lần (chọn "setup" → Run → Allow): chỉ cấp quyền Drive + Sheet, tạo thư mục tạm. Vài giây là xong.
+function setup() {
+  sheet_(); driveScope_(); pendingId_();
+  console.log('OK — thư mục tạm: https://drive.google.com/drive/folders/' + pendingId_() + ' · Sheet: ' + ss_().getUrl());
 }
-function installSyncTrigger() {
-  removeSyncTrigger();
-  if (!PropertiesService.getScriptProperties().getProperty('SYNC_SINCE'))
-    PropertiesService.getScriptProperties().setProperty('SYNC_SINCE', new Date().toISOString());
-  ScriptApp.newTrigger('syncKR').timeBased().everyMinutes(15).create();
-}
-function removeSyncTrigger() {
-  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'syncKR').forEach(t => ScriptApp.deleteTrigger(t));
-}
-// Ghi bảng ghép game Drive VN ↔ "VN 제작" bên Hàn vào tab "Game map" để anh kiểm tra trước khi bật đồng bộ
-function showGameMap() {
-  CacheService.getScriptCache().remove('krmap'); KR_MAP_ = null;   // dò lại từ đầu
-  const sh = tab_('Game map', ['Game (Drive VN)', 'Game (Drive Hàn)', 'Thư mục đích bên Hàn', 'Link']);
-  if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, 4).clearContent();
-  const map = krMap_();
-  const rows = vnGames_().map(g => { const t = map[gk_(g.name)];
-    return [g.name, t ? t.game : '', t ? (t.name || 'VN 제작') : 'KHÔNG CÓ VN 제작 — sẽ không chép', t ? 'https://drive.google.com/drive/folders/' + t.folderId : '']; });
-  if (rows.length) sh.getRange(2, 1, rows.length, 4).setValues(rows);
-  else sh.getRange(2, 1, 1, 4).setValues([['(không đọc được thư mục game nào trên Drive VN — kiểm tra quyền truy cập Drive VN)', '', '', '']]);
-  sh.getRange(1, 6).setValue('Cập nhật: ' + new Date().toLocaleString() + ' · Drive VN: ' + rows.length + ' game · khớp VN 제작: ' + rows.filter(r => r[3]).length);
-  console.log('Game map: ' + rows.length + ' game trên Drive VN, ' + rows.filter(r => r[3]).length + ' game khớp "VN 제작" bên Hàn, ' + Object.keys(map).length + ' game bên Hàn có VN 제작');
-  pendingId_();
-}
-// Chạy hàm này (chọn "setup" ở ô chọn hàm cạnh nút Debug → Run). Xong sẽ in link Sheet ở Execution log.
-function setup() { sheet_(); showGameMap(); console.log('Mở Sheet → tab "Game map": ' + ss_().getUrl()); }
