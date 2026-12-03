@@ -2741,7 +2741,7 @@ const SUB_TXT={
 const ST=()=>SUB_TXT[LANG]||SUB_TXT.en;
 let SUB_CREATOR="", SUB_GAME="", SUB_TASK="", SUB_FILES=[], SUB_LIST=null, SUB_ADMIN=null, SUB_BUSY=false;
 try{ SUB_CREATOR=localStorage.getItem("ct-sub-creator")||""; }catch(e){}
-let SUB_EDIT={}, SUB_CHECK={};   // khu duyệt: giá trị đã sửa + kết quả "Kiểm tra 1 lượt" theo ID (giữ lại khi danh sách làm mới)
+let SUB_EDIT={}, SUB_CHECK={}, SUB_SENT=new Set();   // SUB_SENT: "game|số" đã gửi trong phiên này   // khu duyệt: giá trị đã sửa + kết quả "Kiểm tra 1 lượt" theo ID (giữ lại khi danh sách làm mới)
 let SUB_PW=""; try{ SUB_PW=sessionStorage.getItem("ct-sub-pw")||""; }catch(e){}
 
 // "90037~90044", "90374-90377", "90001 ~ 90011", "90057", "01~08" → danh sách số (giữ số 0 đứng đầu)
@@ -2874,8 +2874,14 @@ function subAutoNums(){
   const nums=subNums((subTasks(SUB_CREATOR,SUB_GAME).find(t=>t.period+"|"+t.creative===SUB_TASK)||{}).creative);
   if(!nums.length) return;
   const fixed=g=>g.some(f=>f.manual||f.st);
-  const used=new Set(groups.filter(fixed).map(g=>(g.find(f=>f.num)||{}).num).filter(Boolean));
-  const free=nums.filter(n=>!used.has(n)); let k=0;
+  const used=new Set(groups.filter(fixed).map(g=>(g.find(f=>f.num)||{}).num).filter(Boolean).map(Number));
+  // Số đã dùng rồi thì bỏ qua: đã nộp (chờ duyệt / đã duyệt), vừa gửi trong phiên này, hoặc đã có trên Drive.
+  // Nộp lại để thay bản cũ thì chọn số bằng tay.
+  const k0=gameKey(SUB_GAME);
+  (SUB_LIST||[]).forEach(r=>{ if(gameKey(r.game)===k0&&/^(pending|approving|approved)$/.test(r.status)) used.add(+r.number); });
+  SUB_SENT.forEach(x=>{ const [g,n]=x.split("|"); if(g===k0) used.add(+n); });
+  (DONE||[]).forEach(r=>{ if((DRIVE_ALIAS[gameKey(r.game)]||gameKey(r.game))===k0) used.add(+r.n); });
+  const free=nums.filter(n=>!used.has(+n)); let k=0;
   groups.forEach(g=>{ if(fixed(g)) return; const n=free[k++]||""; g.forEach(f=>f.num=n); });
 }
 const subGroupOf=f=>SUB_FILES.filter(x=>x.g!==undefined&&x.g===f.g);
@@ -3023,7 +3029,7 @@ async function subSend(){
         bytes:f.file.size, mime:f.file.type||"video/mp4", name:subName(f)});
       id=j.id; step=2;
       const fileId=await subUpload(j.url,f.file,p=>{ f.pct=p; const b=document.querySelector(`#sub-files tr:nth-child(${SUB_FILES.indexOf(f)+1}) .sub-bar i`); if(b) b.style.width=Math.round(p*100)+"%"; });
-      step=3; await subPost({action:"done", id, fileId}); f.st="ok"; ok++;
+      step=3; await subPost({action:"done", id, fileId}); SUB_SENT.add(gameKey(SUB_GAME)+"|"+(+f.num)); f.st="ok"; ok++;
     }catch(e){ f.st="err"; f.err=L.stepErr(step,e.message); if(id) subPost({action:"cancel", id}).catch(()=>{}); }
     renderSub();
   }
