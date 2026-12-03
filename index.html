@@ -2934,7 +2934,7 @@ function renderSubAdmin(){
   document.getElementById("sub-login").hidden=!!SUB_ADMIN;
   const t=document.getElementById("sub-admin"), bulk=document.getElementById("sub-admin-bulk");
   if(!SUB_ADMIN){ t.innerHTML=""; bulk.hidden=true; return; }
-  const pend=SUB_ADMIN.filter(r=>r.status==="pending");
+  const pend=SUB_ADMIN.filter(r=>r.status==="pending"||r.status==="approving");
   bulk.hidden=pend.length<2; document.getElementById("sub-approve-all").textContent=L.approveAll(pend.length);
   if(!pend.length){ t.innerHTML=`<tbody><tr><td class="dim" style="padding:12px 18px">${escH(L.noPending)}</td></tr></tbody>`; return; }
   t.innerHTML=`<thead><tr>${L.adminCols.map(c=>`<th>${escH(c)}</th>`).join("")}</tr></thead><tbody>`+pend.map(r=>`<tr data-id="${escH(r.id)}"><td>${subDay(r.time)}</td><td>${escH(r.creator)}</td><td>${escH(r.game)}</td><td>${escH(r.number)}</td><td>${escH(r.w+"x"+r.h)} · ${escH(r.dur)}s<div class="dim">${escH(r.orig||"")}</div></td><td><input class="nm" data-f="name" value="${escH(r.name)}"></td><td><input data-f="folder" size="14" value="${escH(r.folderId||"")}" placeholder="auto"></td><td style="white-space:nowrap"><input type="checkbox" data-f="kr" checked aria-label="Drive KR"> <input data-f="krfolder" size="12" placeholder="VN 제작 ID" value="${escH((subDriveRow(r.game)||{})["Videos folder"]||"")}"></td><td><a href="https://drive.google.com/file/d/${encodeURIComponent(r.fileId)}/view" target="_blank" rel="noopener">${escH(L.view)}</a></td><td style="white-space:nowrap"><button type="button" class="sub-btn sm" data-act="approve">${escH(L.approve)}</button> <button type="button" class="sub-btn sm ghost" data-act="reject">${escH(L.reject)}</button></td></tr>`).join("")+"</tbody>";

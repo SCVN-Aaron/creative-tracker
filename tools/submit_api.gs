@@ -169,7 +169,7 @@ function doGet(e) {
     if (e && e.parameter && e.parameter.action === 'diag') {
       const info = JSON.parse(UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?access_token=' + ScriptApp.getOAuthToken(), { muteHttpExceptions: true }).getContentText() || '{}');
       const scopes = String(info.scope || '').split(' ');
-      return out_({ ok: true, version: 'submit_api 2026-12-03b', driveFull: scopes.indexOf('https://www.googleapis.com/auth/drive') >= 0, scopes: scopes });
+      return out_({ ok: true, version: 'submit_api 2026-12-03c', driveFull: scopes.indexOf('https://www.googleapis.com/auth/drive') >= 0, scopes: scopes });
     }
     return out_({ ok: true, rows: rows_().filter(r => r['Status'] !== 'uploading').map(pub_) });
   } catch (err) { return out_({ ok: false, error: String(err.message || err) }); }
@@ -179,11 +179,16 @@ function pub_(r) {
     lang: r['Lang'], w: r['Width'], h: r['Height'], dur: r['Duration'], name: r['Final name'], status: r['Status'],
     note: r['Note'], decided: r['Decided'] };
 }
-function doPost(e) {
+// Không khoá cả request (duyệt / chép video lớn mất thời gian → các request khác chờ khoá quá lâu và lỗi).
+// Chỉ khoá đúng lúc thêm dòng / nhận duyệt 1 dòng (withLock_), phần làm việc với Drive chạy ngoài khoá.
+function withLock_(fn) {
   const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try { return fn(); } finally { lock.releaseLock(); }
+}
+function doPost(e) {
   try {
     const b = JSON.parse(e.postData.contents || '{}');
-    lock.waitLock(20000);
     if (b.action === 'init') return out_(init_(b));
     if (b.action === 'done') return out_(done_(b));
     if (b.action === 'cancel') return out_(cancel_(b));
@@ -194,7 +199,7 @@ function doPost(e) {
     return out_({ ok: false, error: 'action' });
   } catch (err) {
     return out_({ ok: false, error: String(err.message || err) });
-  } finally { try { lock.releaseLock(); } catch (x) {} }
+  }
 }
 
 // Cấp link tải lên tạm (resumable upload) vào thư mục chờ duyệt trên Drive VN. Trình duyệt tải file thẳng lên Drive.
@@ -220,8 +225,8 @@ function init_(b) {
   });
   const url = r.getHeaders()['Location'] || r.getHeaders()['location'];
   if (r.getResponseCode() >= 300 || !url) throw new Error('Drive ' + r.getResponseCode() + ': ' + r.getContentText().slice(0, 200));
-  sheet_().appendRow([id, new Date(), creator, game, clean_(b.task, 200), clean_(b.number, 20), clean_(b.lang, 10),
-    +b.w || '', +b.h || '', +b.dur || '', clean_(b.orig, 200), bytes, name, '', '', 'uploading', '', '', '']);
+  withLock_(() => sheet_().appendRow([id, new Date(), creator, game, clean_(b.task, 200), clean_(b.number, 20), clean_(b.lang, 10),
+    +b.w || '', +b.h || '', +b.dur || '', clean_(b.orig, 200), bytes, name, '', '', 'uploading', '', '', '']));
   return { ok: true, id: id, url: url };
 }
 // Trình duyệt báo đã tải xong → kiểm tra file nằm đúng thư mục chờ duyệt rồi chuyển sang "pending"
@@ -239,8 +244,18 @@ function cancel_(b) {
 }
 // Duyệt: đổi tên + chuyển vào thư mục game trên Drive VN (đúng khổ), rồi chép sang "VN 제작" bên Hàn
 function approve_(b) {
-  const r = find_(b.id); if (!r) throw new Error('not found');
-  if (r['Status'] !== 'pending') throw new Error('status ' + r['Status']);
+  // Nhận duyệt dòng này (trong khoá, rất nhanh): pending → approving. Đang có người duyệt (< 5 phút) thì báo bận.
+  const r = withLock_(() => {
+    const x = find_(b.id); if (!x) throw new Error('not found');
+    const busy = x['Status'] === 'approving' && Date.now() - new Date(x['Decided']).getTime() < 5 * 60000;
+    if (x['Status'] !== 'pending' && !(x['Status'] === 'approving' && !busy)) throw new Error(busy ? 'đang được duyệt, đợi vài giây rồi tải lại' : 'status ' + x['Status']);
+    set_(x.row, 'Status', 'approving'); set_(x.row, 'Decided', new Date());
+    return x;
+  });
+  try { return approveWork_(b, r); }
+  catch (err) { set_(r.row, 'Status', 'pending'); throw err; }   // lỗi → trả lại "chờ duyệt" để duyệt lại được
+}
+function approveWork_(b, r) {
   const name = clean_(b.name || r['Final name'], 200), w = +r['Width'], h = +r['Height'];
   const game = clean_(b.folderId, 80) || vnGameFolder_(r['Game']);
   const target = sizeFolder_(game, w, h);
