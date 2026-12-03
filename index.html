@@ -3056,7 +3056,13 @@ function weekAdjNote(i){const a=weekAdj(i);return a&&a.note?(a.note[LANG]||a.not
 // còn tuần nghỉ lễ thì ETC giảm cùng mức với cả đội.
 function bonusEtcAt(i){return WEEKS[i].bonusEtc??(weekAdj(i)?weekAdj(i).bonusEtc:0)??0}
 const pausedAt=i=>!!(weekAdj(i)&&weekAdj(i).pause);   // tuần cả đội tạm dừng task video → chỉ tiêu 0
-function quotaAt(team,i){return pausedAt(i)?0:team.quota+bonusAt(i)}
+// tuần chỉ tiêu theo Notion: mỗi người = số video được giao tuần đó (cột Video count)
+const notionAt=i=>!!(weekAdj(i)&&weekAdj(i).notion);
+function quotaAt(team,i){
+  if(pausedAt(i)) return 0;
+  if(notionAt(i)){ const r=roster(team,i); return r.length?Math.round(r.reduce((s,p)=>s+p.v,0)/r.length):0; }
+  return team.quota+bonusAt(i);
+}
 // Nghỉ phép riêng từng người: chỉ tiêu tuần đó của người đó đổi thành "quota", kèm ghi chú.
 // Tuần đó có dev/art làm cùng thì thêm "support" = số video có dev/art sau khi trừ ngày nghỉ (vd 12 → 9):
 // làm đúng số đó được tính là "có dev/art", không phải vượt mức.
@@ -3088,11 +3094,12 @@ function excDate(v){
 const excNum=v=>{ const n=parseFloat(String(v||"").replace(/[−–]/g,"-").replace(",",".")); return isFinite(n)?n:null; };
 function parseExc(t){ return excRows(parseCSV(t)); }
 // Tên kỳ trên Notion của các tuần tạm dừng (để tracker có tuần đó dù Notion không có task)
-const PAUSE_PERIODS=["[W4] Nov W4 (11/23~)","[W1] Dec W1 (11/30~)"];
+const PAUSE_PERIODS=["[W4] Nov W4 (11/23~)"];
 // Tuần cả đội không làm task video (ghi sẵn trong tool, không cần nhập vào Sheet). Sheet có dòng ALL cùng tuần thì lấy dòng của Sheet.
 const EXC_FIXED=[
   {Week:"2026-11-23", Creator:"ALL", Pause:"1", Note:"Test Playable Studio — không làm task video", "Note EN":"Playable Studio test — no video tasks", "Note KO":"Playable Studio 테스트 — 영상 작업 없음"},
-  {Week:"2026-11-30", Creator:"ALL", Pause:"1", Note:"Test Playable Studio — không làm task video", "Note EN":"Playable Studio test — no video tasks", "Note KO":"Playable Studio 테스트 — 영상 작업 없음"},
+  // Tuần 30/11: hết test Playable Studio giữa tuần → chỉ tiêu mỗi người = số video giao trên Notion tuần đó
+  {Week:"2026-11-30", Creator:"ALL", "Notion target":"1", Note:"Hết test Playable Studio — chỉ tiêu tuần này theo số video giao trên Notion", "Note EN":"Playable Studio test finished — this week's target follows the videos assigned on Notion", "Note KO":"Playable Studio 테스트 종료 — 이번 주 목표는 Notion 배정 영상 수 기준"},
 ];
 function excRows(list){
   const rows=excRowsOf(list), wk=d=>{ const x=new Date(d); x.setDate(x.getDate()-((x.getDay()+6)%7)); return x.toDateString(); };
@@ -3116,7 +3123,7 @@ function excRowsOf(list){
     const d=excDate(g("Week")), who=g("Creator").trim(); if(!d||!who) return null;
     const note=g("Note"), note3={vi:note, en:g("Note EN")||note, ko:g("Note KO")||note};
     return {date:d, all:EXC_ALL.test(who), name:who, days:excNum(g("Days off")), target:excNum(g("Target")),
-      support:excNum(g("Dev/Art")), change:excNum(g("Team change")), changeEtc:excNum(g("ETC change")), pause:/^(1|true|yes|x|pause)$/i.test(String(g("Pause")).trim()), note:note3, hasNote:!!(note||g("Note EN")||g("Note KO"))};
+      support:excNum(g("Dev/Art")), change:excNum(g("Team change")), changeEtc:excNum(g("ETC change")), pause:/^(1|true|yes|x|pause)$/i.test(String(g("Pause")).trim()), notion:/^(1|true|yes|x)$/i.test(String(g("Notion target")).trim()), note:note3, hasNote:!!(note||g("Note EN")||g("Note KO"))};
   }).filter(Boolean);
 }
 // Các dòng ngoại lệ rơi vào kỳ i (từ ngày bắt đầu kỳ i tới trước kỳ sau; kỳ cuối = 7 ngày)
@@ -3129,7 +3136,7 @@ function excIn(st,en){
   const out={leave:{},adj:null};
   EXC_ROWS.filter(r=>r.date>=st&&r.date<en).forEach(r=>{
     if(r.all){ const c=r.change||0;
-      out.adj={bonus:r.pause?0:c, bonusEtc:r.pause?0:(r.changeEtc??c), pause:r.pause, note:r.hasNote?r.note:{vi:"Điều chỉnh chỉ tiêu",en:"Target adjustment",ko:"목표 조정"}}; }
+      out.adj={bonus:r.pause?0:c, bonusEtc:r.pause?0:(r.changeEtc??c), pause:r.pause, notion:r.notion, note:r.hasNote?r.note:{vi:"Điều chỉnh chỉ tiêu",en:"Target adjustment",ko:"목표 조정"}}; }
     else { const n=r.days;
       out.leave[r.name.toLowerCase()]={name:r.name, days:n||0, quota:r.target, support:r.support,
         note:r.hasNote?r.note:{vi:n?`Nghỉ ${n} ngày`:"Chỉ tiêu riêng",en:n?`Off ${n} day${n>1?"s":""}`:"Own target",ko:n?`${n}일 휴무`:"개별 목표"}}; }
@@ -3193,6 +3200,7 @@ function quotaFor(team,name,i){
 // Chỉ tiêu khi không tính nghỉ phép: game chỉ tiêu riêng → người mới → ETC → chuẩn (+ điều chỉnh cả đội)
 function baseQuota(team,name,i){
   if(pausedAt(i)) return 0;
+  if(notionAt(i)) return (team.people[name]||[])[i]??0;
   const gq=gameQuotaOf(name,i);
   if(gq!==null) return gq;
   const rq=rampQuota(team,name,i);
@@ -3201,7 +3209,7 @@ function baseQuota(team,name,i){
     ? (team.etcQuota||team.quota)+bonusEtcAt(i)
     : quotaAt(team,i);
 }
-function supportAt(team,i){return team.support&&!pausedAt(i)?team.support+bonusAt(i):null}
+function supportAt(team,i){return team.support&&!pausedAt(i)&&!notionAt(i)?team.support+bonusAt(i):null}
 // Tên PM đi cùng người này trong kỳ i (chuỗi rỗng = không có PM, tức làm solo).
 function pmOf(team,name,i){
   const a=team.pm&&team.pm[name];
@@ -3297,6 +3305,7 @@ function renderHeadline(i){
         : `<div class="delta ${cls(d)}">${T().vsWeek(signed(d),wkLabel(prev),prevSum?` (${signed(d/prevSum*100,0)}%)`:"")}</div>`}
       ${isOngoing(i)?`<div class="delta note">${T().ongoing}</div>`:""}
       ${pausedAt(i)?`<div class="delta note"><b>${escH(T().paused)}</b> ${escH(weekAdjNote(i))}</div>`:""}
+      ${notionAt(i)?`<div class="delta note">${escH(weekAdjNote(i))}</div>`:""}
       ${bonusAt(i)?`<div class="delta note">${weekAdj(i)?T().adjNote(escH(weekAdjNote(i)),bonusAt(i),bonusEtcAt(i)!==0):T().mergedNote(bonusAt(i),bonusEtcAt(i)!==0)}</div>`:""}
       ${leavesAt(i).length?`<div class="delta note">${T().leaveNote(leavesAt(i))}</div>`:""}
     </div>`];
@@ -3516,7 +3525,8 @@ function monthProjection(t){
   // các "ô tuần" của tháng: kỳ đã có trên Notion (kỳ gộp W1W2 = 2 tuần) rồi tới các tuần chưa có kỳ
   const slots=[]; m.weeks.forEach(i=>{ const w=/W\d+W\d+/.test(WEEKS[i].full)?2:1; for(let j=0;j<w;j++) slots.push(i); });
   for(let j=1;slots.length<total;j++) slots.push(WEEKS.length-1+j);
-  const names=roster(t,WEEKS.length-1).map(r=>r.name);
+  // người đang trong đội: có task ở 1 trong 3 kỳ gần nhất (tuần đặc biệt có người không được giao task vẫn tính)
+  const names=[...new Set([0,1,2].flatMap(d=>WEEKS.length-1-d>=0?roster(t,WEEKS.length-1-d).map(r=>r.name):[]))];
   const last=WEEKS.length-1, lastSt=periodStart(WEEKS[last].full);
   const kpi=(n,idx)=>{
     // game chỉ tiêu riêng (Hypereels 24): kỳ đã có thì xem Notion/lịch, tuần sau đó xem lịch
@@ -3525,6 +3535,7 @@ function monthProjection(t){
     // tuần điều chỉnh cả đội (tạm dừng, nghỉ lễ, test tool…): kỳ đã có thì theo kỳ, tuần sau đó theo ngày
     const adj=idx<=last?weekAdj(idx):(lastSt?excIn(new Date(lastSt.getTime()+(idx-last)*7*864e5),new Date(lastSt.getTime()+(idx-last+1)*7*864e5)).adj:null);
     if(adj&&adj.pause) return 0;
+    if(adj&&adj.notion&&idx<=last) return (t.people[n]||[])[idx]??0;
     if(n===t.etc) return Math.max(0,(t.etcQuota||t.quota)+(adj?adj.bonusEtc||0:0));
     const arr=t.people[n]||[], first=arr.findIndex(v=>v!==null&&v!==undefined);
     if(first<0||idx<first) return 0;                      // chưa vào đội
@@ -3675,7 +3686,11 @@ function renderGameForecast(t,pj){
     if(j>0&&pj.slots[j-1]===idx) d=new Date(d.getTime()+7*864e5); cols.push({idx,d}); });
   const games=new Map(), add=(g,c,v,n)=>{ if(!games.has(g)) games.set(g,{v:cols.map(()=>0),who:new Set()}); const x=games.get(g); x.v[c]+=v; if(v) x.who.add(n); };
   cols.forEach((c,ci)=>pj.names.forEach(n=>{ const v=pj.kpi(n,c.idx); if(!v) return;
-    const g=schedGameOn(n,c.d); add(isBlank(g)?"":toNotionGame(g),ci,v,n); }));
+    // kỳ đã có trên Notion: chia theo game của các task được giao (tỉ lệ số video); chưa có thì theo lịch 4-Week Loop
+    const w=WEEKS[c.idx], tk=w&&ALL_TASKS?ALL_TASKS.filter(t=>t.period===w.full&&t.count&&t.creators.some(x=>x.toLowerCase()===n.toLowerCase())):[];
+    const sum=tk.reduce((s,t)=>s+t.count,0);
+    if(sum){ let left=v; tk.forEach((t,j)=>{ const x=j===tk.length-1?left:Math.round(v*t.count/sum); left-=x; add(toNotionGame(t.game),ci,x,n); }); return; }
+    const g=schedGameOn(n,c.d); add(isBlank(g)||/playable/i.test(g)?"":toNotionGame(g),ci,v,n); }));
   const rows=[...games].sort((a,b)=>(!a[0])-(!b[0])||b[1].v.reduce((s,x)=>s+x,0)-a[1].v.reduce((s,x)=>s+x,0)||a[0].localeCompare(b[0]));
   const tot=cols.map((_,ci)=>rows.reduce((s,[,x])=>s+x.v[ci],0)), cell=v=>`<td class="num">${v||'<span class="ov-empty">–</span>'}</td>`;
   let h=`<thead><tr><th>${escH(G.game)}</th>${cols.map(c=>`<th class="num">${escH(G.wk(fmt(c.d)))}</th>`).join("")}<th class="num proj">${escH(G.total)}</th><th>${escH(G.who)}</th></tr></thead><tbody>`;
