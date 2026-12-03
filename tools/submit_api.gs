@@ -190,7 +190,7 @@ function doGet(e) {
     if (e && e.parameter && e.parameter.action === 'diag') {
       const info = JSON.parse(UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?access_token=' + ScriptApp.getOAuthToken(), { muteHttpExceptions: true }).getContentText() || '{}');
       const scopes = String(info.scope || '').split(' ');
-      return out_({ ok: true, version: 'submit_api 2026-12-03e', driveFull: scopes.indexOf('https://www.googleapis.com/auth/drive') >= 0, scopes: scopes });
+      return out_({ ok: true, version: 'submit_api 2026-12-03f', driveFull: scopes.indexOf('https://www.googleapis.com/auth/drive') >= 0, scopes: scopes });
     }
     return out_({ ok: true, rows: rows_().filter(r => r['Status'] !== 'uploading').map(pub_) });
   } catch (err) { return out_({ ok: false, error: String(err.message || err) }); }
@@ -291,6 +291,7 @@ function approveWork_(b, r) {
   const old = sameCreative_(target, name, r['File ID']);   // bản cũ cùng số + cùng khổ → thay bằng bản mới
   if (old.length && b.replace === false) throw new Error('trùng tên trên Drive VN: ' + old.map(x => x.name).join(', ') + ' — đổi tên hoặc tick "thay bản cũ"');
   old.forEach(x => trash_(x.id));
+  if (old.length) set_(r.row, 'Note', 'đã thay bản cũ: ' + old.map(x => x.name).join(', '));
   const num = (name.match(/^video(\d+)_/) || [])[1]; if (num) set_(r.row, 'Number', num);
   const f = drv_('get', '/files/' + r['File ID'] + '?fields=parents');
   drv_('patch', '/files/' + r['File ID'] + '?addParents=' + target + '&removeParents=' + (f.parents || []).join(','), { name: name, description: '' });
