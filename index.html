@@ -439,16 +439,16 @@
   .exc-open svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   .exc-open:hover{border-color:var(--ink-2);text-decoration:none}
   a.exc-open{text-decoration:none}
-  #exc-dlg{border:1px solid var(--line);border-radius:12px;padding:0;background:var(--panel);color:var(--ink);width:min(1180px,96vw);max-height:92vh;box-shadow:0 10px 40px rgba(0,0,0,.35)}
-  #exc-dlg [hidden]{display:none!important}
-  #exc-dlg .sub-table input.nm{min-width:320px;font-size:11.5px}
-  #exc-dlg .sub-table input[data-f="folder"]{width:130px}
-  #exc-dlg::backdrop{background:rgba(0,0,0,.55)}
+  #exc-dlg,#sub-dlg{border:1px solid var(--line);border-radius:12px;padding:0;background:var(--panel);color:var(--ink);width:min(1180px,96vw);max-height:92vh;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+  #exc-dlg [hidden],#sub-dlg [hidden]{display:none!important}
+  #sub-dlg .sub-table input.nm{min-width:320px;font-size:11.5px}
+  #sub-dlg .sub-table input[data-f="folder"]{width:130px}
+  #exc-dlg::backdrop,#sub-dlg::backdrop{background:rgba(0,0,0,.55)}
   .exc-head{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);font-size:15px}
   .exc-body{padding:12px 16px 16px;display:grid;gap:12px}
   .exc-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   .exc-row label{font-size:13px;color:var(--ink-2)}
-  #exc-dlg input,#exc-dlg select{font:inherit;font-size:14px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px;min-width:0}
+  #exc-dlg input,#exc-dlg select,#sub-dlg input{font:inherit;font-size:14px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px;min-width:0}
   .exc-h{margin:4px 0 0;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-2)}
   .exc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
   .exc-grid label{display:grid;gap:4px;font-size:12.5px;color:var(--ink-2)}
@@ -667,6 +667,7 @@
       <select id="week"></select>
       <a class="exc-open" id="about-link" href="creative-tracker-intro.html?lang=en" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span id="about-l"></span></a>
       <button type="button" class="exc-open" id="exc-open"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M9 15h6"/></svg><span id="exc-open-l"></span></button>
+      <button type="button" class="exc-open" id="sub-open"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 12l3 3 5-6"/></svg><span id="sub-open-l"></span></button>
       <div class="theme-sw" id="theme" role="group" aria-label="Theme">
         <button type="button" data-v="light" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></button>
         <button type="button" data-v="dark" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
@@ -939,15 +940,17 @@
           <h3 class="exc-h" id="exc-list-h"></h3>
           <div class="pm-scroll"><table id="exc-list"></table></div>
         </div>
-        <!-- Duyệt video nộp (tab Nộp video) — chỉ hiện sau khi mở khoá bằng mật khẩu admin -->
-        <div id="sub-admin-box" hidden>
-          <h3 class="exc-h" id="sub-admin-title"></h3>
-          <div class="exc-row" id="sub-login"><label for="sub-pw" id="sub-pw-l"></label><input type="password" id="sub-pw" autocomplete="current-password"><button type="button" class="num-btn primary" id="sub-pw-go"></button><button type="button" class="num-btn" id="sub-pw-out" hidden></button></div>
-          <p class="exc-msg" id="sub-admin-msg" role="status"></p>
-          <div class="pm-scroll"><table class="sub-table" id="sub-admin"></table></div>
-          <div class="sub-actions" id="sub-admin-bulk" hidden><button type="button" class="sub-btn" id="sub-approve-all"></button></div>
-        </div>
         <p class="exc-msg" id="exc-msg" role="status"></p>
+      </div>
+    </dialog>
+    <!-- Duyệt video nộp (tab Nộp video) — chỉ admin, mở bằng mật khẩu -->
+    <dialog id="sub-dlg" aria-labelledby="sub-admin-title">
+      <div class="exc-head"><strong id="sub-admin-title"></strong><span class="num-sp"></span><button type="button" class="num-btn" id="sub-x" aria-label="Close">✕</button></div>
+      <div class="exc-body">
+        <form class="exc-row" id="sub-login" autocomplete="off"><label for="sub-pw" id="sub-pw-l"></label><input type="password" id="sub-pw" autocomplete="current-password"><button type="submit" class="num-btn primary" id="sub-pw-go"></button><button type="button" class="num-btn" id="sub-pw-out" hidden></button></form>
+        <p class="exc-msg" id="sub-admin-msg" role="status"></p>
+        <div class="pm-scroll"><table class="sub-table" id="sub-admin"></table></div>
+        <div class="sub-actions" id="sub-admin-bulk" hidden><button type="button" class="sub-btn" id="sub-approve-all"></button></div>
       </div>
     </dialog>
 <script>
@@ -2250,8 +2253,6 @@ document.getElementById("exc-open").addEventListener("click",()=>{
   document.getElementById("exc-editor").hidden=!EXC_PW;
   const f=document.getElementById("exc-add");
   if(!f.Week.value){ const m=new Date(); m.setDate(m.getDate()-((m.getDay()+6)%7)); f.Week.value=`${m.getFullYear()}-${String(m.getMonth()+1).padStart(2,"0")}-${String(m.getDate()).padStart(2,"0")}`; }
-  document.getElementById("sub-admin-box").hidden=!EXC_PW||!SUB_API;
-  if(EXC_PW&&SUB_API){ if(!SUB_PW) SUB_PW=EXC_PW; subAdminLoad(true); }
   excDlg.showModal();
   if(!EXC_PW) setTimeout(()=>document.getElementById("exc-pw").focus(),50);
 });
@@ -2263,8 +2264,6 @@ document.getElementById("exc-login").addEventListener("submit",async e=>{
     if(!r.ok){ EXC_PW=""; return excErr(r); }
     document.getElementById("exc-pw").value=""; document.getElementById("exc-login").hidden=true; document.getElementById("exc-editor").hidden=false;
     excMsg(""); excApply(r.rows);
-    // cùng mật khẩu admin → mở luôn khu duyệt video nộp
-    if(SUB_API){ document.getElementById("sub-admin-box").hidden=false; if(!SUB_PW) SUB_PW=EXC_PW; subAdminLoad(true); }
   }catch(err){ EXC_PW=""; excErr(); }
 });
 document.getElementById("exc-add").addEventListener("change",e=>{ if(e.target.name==="Creator") excForm(); });
@@ -2689,7 +2688,7 @@ const SUB_TXT={
   dupDrive:"số này đã có trên Drive", dupSub:"số này đã nộp", dupHere:"trùng số trong danh sách", noNum:"chưa có số",
   mine:n=>`Video đã nộp${n?` — ${n}`:""}`, mineCols:["Ngày nộp","Game","Số","Khổ","Tên file","Trạng thái","Ghi chú"], none:"Chưa có video nào.",
   st:{pending:"Chờ duyệt", approved:"Đã duyệt", rejected:"Từ chối", failed:"Lỗi tải lên"},
-  admin:"Duyệt video nộp", pw:"Mật khẩu duyệt video (nếu khác mật khẩu nghỉ phép)", login:"Mở", logout:"Đóng", wrongPw:"Sai mật khẩu.", locked:"Sai quá nhiều lần — thử lại sau 10 phút.",
+  admin:"Duyệt video nộp", btn:"Duyệt video", pw:"Mật khẩu admin", login:"Mở", logout:"Đóng", wrongPw:"Sai mật khẩu.", locked:"Sai quá nhiều lần — thử lại sau 10 phút.",
   adminCols:["Ngày nộp","Creator","Game","Số","Khổ · thời lượng","Tên file (sửa được)","Thư mục VN (ID)","+ Drive Hàn","Xem",""], krWarn:n=>`Đã duyệt, nhưng chưa chép được sang Drive Hàn: ${n}`,
   approve:"Duyệt", reject:"Từ chối", approveAll:n=>`Duyệt tất cả ${n} video`, view:"Xem ↗", rejectWhy:"Lý do từ chối (creator sẽ thấy):",
   noPending:"Không có video chờ duyệt.", done:"Đã xử lý.", other:"khác…"},
@@ -2704,7 +2703,7 @@ const SUB_TXT={
   dupDrive:"already on Drive", dupSub:"already submitted", dupHere:"duplicate in this list", noNum:"no number",
   mine:n=>`Submitted videos${n?` — ${n}`:""}`, mineCols:["Submitted","Game","No.","Size","File name","Status","Note"], none:"No videos yet.",
   st:{pending:"Waiting", approved:"Approved", rejected:"Rejected", failed:"Upload failed"},
-  admin:"Approve submitted videos", pw:"Approval password (if different from the leave password)", login:"Open", logout:"Close", wrongPw:"Wrong password.", locked:"Too many attempts — try again in 10 minutes.",
+  admin:"Approve submitted videos", btn:"Approve", pw:"Admin password", login:"Open", logout:"Close", wrongPw:"Wrong password.", locked:"Too many attempts — try again in 10 minutes.",
   adminCols:["Submitted","Creator","Game","No.","Size · duration","File name (editable)","VN folder (ID)","+ Korea Drive","View",""], krWarn:n=>`Approved, but not copied to the Korea Drive: ${n}`,
   approve:"Approve", reject:"Reject", approveAll:n=>`Approve all ${n} videos`, view:"View ↗", rejectWhy:"Reason (the creator will see it):",
   noPending:"Nothing waiting for approval.", done:"Done.", other:"other…"},
@@ -2719,7 +2718,7 @@ const SUB_TXT={
   dupDrive:"드라이브에 이미 있음", dupSub:"이미 제출함", dupHere:"목록 내 번호 중복", noNum:"번호 없음",
   mine:n=>`제출한 영상${n?` — ${n}`:""}`, mineCols:["제출일","게임","번호","사이즈","파일명","상태","메모"], none:"아직 영상이 없습니다.",
   st:{pending:"승인 대기", approved:"승인됨", rejected:"반려", failed:"업로드 실패"},
-  admin:"제출 영상 승인", pw:"승인 비밀번호 (휴가 비밀번호와 다를 경우)", login:"열기", logout:"닫기", wrongPw:"비밀번호가 틀렸습니다.", locked:"시도 횟수 초과 — 10분 후 다시 시도하세요.",
+  admin:"제출 영상 승인", btn:"영상 승인", pw:"관리자 비밀번호", login:"열기", logout:"닫기", wrongPw:"비밀번호가 틀렸습니다.", locked:"시도 횟수 초과 — 10분 후 다시 시도하세요.",
   adminCols:["제출일","크리에이터","게임","번호","사이즈 · 길이","파일명 (수정 가능)","VN 폴더 (ID)","+ 한국 드라이브","보기",""], krWarn:n=>`승인됨 — 한국 드라이브 복사 실패: ${n}`,
   approve:"승인", reject:"반려", approveAll:n=>`영상 ${n}개 모두 승인`, view:"보기 ↗", rejectWhy:"반려 사유 (크리에이터에게 표시):",
   noPending:"승인 대기 중인 영상이 없습니다.", done:"처리 완료.", other:"기타…"}};
@@ -2837,6 +2836,7 @@ function subIssue(f){
 function renderSub(){
   const L=ST();
   document.getElementById("tab-sub").textContent=L.tab;
+  document.getElementById("sub-open-l").textContent=L.btn; document.getElementById("sub-open").title=L.admin;
   if(VIEW!=="sub") return;
   document.getElementById("sub-title").textContent=L.title;
   document.getElementById("sub-intro").textContent=SUB_API?L.intro:L.intro+" "+L.noApi;
@@ -2979,8 +2979,15 @@ document.getElementById("sub-files").addEventListener("change",e=>{
 document.getElementById("sub-files").addEventListener("click",e=>{ const b=e.target.closest("button[data-rm]"); if(b){ SUB_FILES.splice(+b.dataset.rm,1); subAutoNums(); renderSub(); } });
 document.getElementById("sub-send").addEventListener("click",subSend);
 document.getElementById("sub-clear").addEventListener("click",()=>{ SUB_FILES=[]; document.getElementById("sub-msg").textContent=""; renderSub(); });
-document.getElementById("sub-pw-go").addEventListener("click",()=>{ SUB_PW=document.getElementById("sub-pw").value; document.getElementById("sub-pw").value=""; if(SUB_API&&SUB_PW) subAdminLoad(false); });
-document.getElementById("sub-pw").addEventListener("keydown",e=>{ if(e.key==="Enter") document.getElementById("sub-pw-go").click(); });
+document.getElementById("sub-login").addEventListener("submit",e=>{ e.preventDefault(); SUB_PW=document.getElementById("sub-pw").value; document.getElementById("sub-pw").value=""; if(!SUB_API) return; document.getElementById("sub-admin-msg").textContent="…"; subAdminLoad(false); });
+const subDlg=document.getElementById("sub-dlg");
+document.getElementById("sub-open").addEventListener("click",()=>{
+  renderSubAdmin(); document.getElementById("sub-admin-msg").textContent=SUB_API?"":ST().noApi;
+  subDlg.showModal();
+  if(SUB_PW&&SUB_API) subAdminLoad(true); else setTimeout(()=>document.getElementById("sub-pw").focus(),50);
+});
+document.getElementById("sub-x").addEventListener("click",()=>subDlg.close());
+subDlg.addEventListener("click",e=>{ if(e.target===subDlg) subDlg.close(); });
 document.getElementById("sub-pw-out").addEventListener("click",()=>{ SUB_PW=""; SUB_ADMIN=null; try{ sessionStorage.removeItem("ct-sub-pw"); }catch(e){} renderSubAdmin(); });
 async function subDecide(tr,act,note){
   const id=tr.dataset.id, val=k=>(tr.querySelector(`[data-f="${k}"]`)||{}).value||"", kr=tr.querySelector('[data-f="kr"]');
