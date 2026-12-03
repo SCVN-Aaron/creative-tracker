@@ -90,6 +90,9 @@ function log_(file, game, result, target) {
 }
 
 // ---------------------------------------------------------------- Drive REST (hỗ trợ shared drive)
+// Apps Script chỉ xin quyền Drive đầy đủ khi trong code có gọi DriveApp → hàm này giữ quyền đó
+// (thiếu thì Drive báo 403 "insufficient authentication scopes"). Không cần chạy hàm này.
+function driveScope_() { return DriveApp.getRootFolder(); }
 function drv_(method, path, body) {
   const opt = { method: method, muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() } };
   if (body) { opt.contentType = 'application/json'; opt.payload = JSON.stringify(body); }
