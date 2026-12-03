@@ -217,3 +217,67 @@ function setup() {
   sheet_();
   DriveApp.getFolderById(prop_('PENDING_FOLDER_ID')).getName();
 }
+
+/* ======================================================================================
+ * Đồng bộ Drive VN → Drive Hàn (tự động, không cần tool Nộp video)
+ * Mỗi lần chạy: tìm video MỚI (tạo sau lần chạy trước) nằm trong thư mục VN của bất kỳ game nào
+ * (VN 제작 / VN제작 / VN영상 / UA Creative_VN, ở mọi tầng con, trừ TEST / Please Delete),
+ * rồi chép sang thư mục "영상" của cùng game, đúng thư mục khổ 16x9 / 1x1 / 9x16 (chưa có thì tạo).
+ * File trùng tên bên Hàn thì bỏ qua (nên chạy nhiều lần cũng không chép đôi).
+ *
+ * Cài: chạy hàm installSyncTrigger() 1 lần trong editor → tự chạy syncKR() mỗi 15 phút.
+ *      Chỉ chép video tạo từ lúc cài trở đi (không chép lại toàn bộ lịch sử).
+ *      Muốn chép bù từ một ngày cụ thể: Script properties → SYNC_SINCE = 2026-12-01T00:00:00Z rồi chạy syncKR().
+ *      Tắt: chạy removeSyncTrigger().
+ * ====================================================================================== */
+const ROOT_FOLDER_ID = '1HD_G0IuI2ZySmDJ5YgbfsqqblnxKAvyi';   // thư mục chứa các thư mục game
+const VN_RE = /^\s*(\d+\.\s*)?(VN\s*제작|VN\s*영상|UA Creative_VN)\s*$/i;
+const SKIP_RE = /^(TEST|Please Delete)$/i;
+
+function syncKR() {
+  const props = PropertiesService.getScriptProperties();
+  const started = new Date();
+  const since = props.getProperty('SYNC_SINCE') || new Date(started.getTime() - 15 * 60000).toISOString();
+  const root = drv_('get', '/files/' + ROOT_FOLDER_ID + '?fields=id,driveId');
+  const meta = {};   // cache thư mục: id → {name, parent}
+  const folder = id => meta[id] || (meta[id] = (f => ({ name: f.name, parent: (f.parents || [])[0] }))(drv_('get', '/files/' + id + '?fields=name,parents')));
+  const pending = prop_('PENDING_FOLDER_ID');
+  let token = '', copied = 0, skipped = 0, errors = [];
+  do {
+    const q = "mimeType contains 'video/' and trashed=false and createdTime > '" + since + "'";
+    const res = drv_('get', '/files?q=' + encodeURIComponent(q) + '&corpora=drive&driveId=' + root.driveId +
+      '&includeItemsFromAllDrives=true&pageSize=200&fields=nextPageToken,files(id,name,parents,videoMediaMetadata(width,height))' + (token ? '&pageToken=' + token : ''));
+    (res.files || []).forEach(f => {
+      try {
+        // đi ngược lên: size folder → … → VN → game → ROOT
+        const chain = []; let id = (f.parents || [])[0], guard = 0;
+        while (id && id !== ROOT_FOLDER_ID && guard++ < 12) { const m = folder(id); chain.push({ id: id, name: m.name }); id = m.parent; }
+        if (id !== ROOT_FOLDER_ID || chain.some(c => c.id === pending || SKIP_RE.test(c.name.trim()))) return;
+        const vnAt = chain.findIndex(c => VN_RE.test(c.name));
+        if (vnAt < 0) return;                                   // không nằm trong thư mục VN
+        const game = chain[chain.length - 1].id;
+        const kr = children_(game, true).find(x => /영상/.test(x.name) && !/VN|베트남|제작/i.test(x.name));
+        if (!kr) { skipped++; return; }
+        let w = +(f.videoMediaMetadata || {}).width, h = +(f.videoMediaMetadata || {}).height;
+        if (!w || !h) { const m = f.name.match(/(\d{3,4})x(\d{3,4})/); if (m) { w = +m[1]; h = +m[2]; } }
+        if (!w || !h) { skipped++; return; }
+        const dir = sizeFolder_(kr.id, w, h, true);
+        if (children_(dir, false).some(x => x.name === f.name)) { skipped++; return; }
+        drv_('post', '/files/' + f.id + '/copy', { name: f.name, parents: [dir] });
+        copied++;
+      } catch (err) { errors.push(f.name + ': ' + String(err.message || err).slice(0, 120)); }
+    });
+    token = res.nextPageToken || '';
+  } while (token && new Date() - started < 4.5 * 60000);   // dừng trước giới hạn 6 phút của Apps Script
+  if (!token) props.setProperty('SYNC_SINCE', started.toISOString());   // lần sau chỉ xét file mới hơn
+  console.log('syncKR: copied ' + copied + ', skipped ' + skipped + (errors.length ? ', errors: ' + errors.join(' | ') : ''));
+  return { copied: copied, skipped: skipped, errors: errors };
+}
+function installSyncTrigger() {
+  removeSyncTrigger();
+  if (!prop_('SYNC_SINCE')) PropertiesService.getScriptProperties().setProperty('SYNC_SINCE', new Date().toISOString());
+  ScriptApp.newTrigger('syncKR').timeBased().everyMinutes(15).create();
+}
+function removeSyncTrigger() {
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'syncKR').forEach(t => ScriptApp.deleteTrigger(t));
+}
