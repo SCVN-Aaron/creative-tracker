@@ -26,7 +26,8 @@ const SKIP_RE = /^(TEST|Please Delete|_Rejected)$/i;
 const PENDING_NAME = '_Nộp video (chờ duyệt)';
 const HEAD = ['ID', 'Time', 'Creator', 'Game', 'Task', 'Number', 'Lang', 'Width', 'Height', 'Duration',
   'Original name', 'Bytes', 'Final name', 'Folder ID', 'File ID', 'Status', 'Note', 'Decided', 'KR file ID'];
-const MAX_BYTES = 2 * 1024 * 1024 * 1024;   // tối đa 2 GB mỗi file
+const MAX_BYTES = 100 * 1024 * 1024;   // tối đa 100 MB mỗi file (dashboard cũng chặn)
+const SIZES = ['1920x1080', '1080x1080', '1080x1920'], MAX_SEC = 60;   // khổ chuẩn, tối đa 1 phút
 const MAX_PER_HOUR = 300;                    // chặn spam: tối đa số file nhận mỗi giờ
 const MAX_FAILS = 8, FAIL_WINDOW = 600;      // sai mật khẩu quá 8 lần / 10 phút thì khoá tạm
 const DRIVE = 'https://www.googleapis.com/drive/v3';
@@ -190,7 +191,7 @@ function doGet(e) {
     if (e && e.parameter && e.parameter.action === 'diag') {
       const info = JSON.parse(UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?access_token=' + ScriptApp.getOAuthToken(), { muteHttpExceptions: true }).getContentText() || '{}');
       const scopes = String(info.scope || '').split(' ');
-      return out_({ ok: true, version: 'submit_api 2026-12-03f', driveFull: scopes.indexOf('https://www.googleapis.com/auth/drive') >= 0, scopes: scopes });
+      return out_({ ok: true, version: 'submit_api 2026-12-03g', driveFull: scopes.indexOf('https://www.googleapis.com/auth/drive') >= 0, scopes: scopes });
     }
     return out_({ ok: true, rows: rows_().filter(r => r['Status'] !== 'uploading').map(pub_) });
   } catch (err) { return out_({ ok: false, error: String(err.message || err) }); }
@@ -233,6 +234,8 @@ function init_(b) {
   const bytes = +b.bytes || 0, mime = clean_(b.mime, 100) || 'video/mp4';
   if (!/^video\//.test(mime)) throw new Error('not a video');
   if (!bytes || bytes > MAX_BYTES) throw new Error('size');
+  if (SIZES.indexOf((+b.w) + 'x' + (+b.h)) < 0) throw new Error('wrong size ' + (+b.w) + 'x' + (+b.h));
+  if (+b.dur > MAX_SEC) throw new Error('too long ' + (+b.dur) + 's');
   const cache = CacheService.getScriptCache(), hour = +(cache.get('hour') || 0);
   if (hour >= MAX_PER_HOUR) throw new Error('busy');
   cache.put('hour', String(hour + 1), 3600);
