@@ -148,14 +148,24 @@ function krMap_() {
   const c = CacheService.getScriptCache(), hit = c.get('krmap');   // dò 200+ thư mục game mất thời gian → nhớ 6 giờ
   if (hit) { try { return (KR_MAP_ = JSON.parse(hit)); } catch (e) {} }
   KR_MAP_ = {};
-  children_(KR_ROOT, true).forEach(g => {
-    const k = gk_(g.name); if (!k) return;
-    let t = children_(g.id, true).find(x => KR_TARGET_RE.test(x.name));
-    if (!t) {   // vài game để "VN 제작" sâu thêm 1 tầng
-      for (const sub of children_(g.id, true)) { t = children_(sub.id, true).find(x => KR_TARGET_RE.test(x.name)); if (t) break; }
-    }
-    if (t) KR_MAP_[k] = { game: g.name, folderId: t.id, name: t.name };
-  });
+  // Tìm thẳng mọi thư mục có chữ "VN" trên Drive Hàn (1–2 lần gọi), lọc đúng tên "VN 제작"/"VN제작",
+  // rồi đi ngược lên tới thư mục game (con trực tiếp của KR_ROOT). Nhanh hơn nhiều so với mở từng game.
+  const driveId = meta_(KR_ROOT).driveId, up = {};
+  const parentOf = id => up[id] !== undefined ? up[id] : (up[id] = (meta_(id).parents || [])[0] || null);
+  let token = '';
+  do {
+    const q = "mimeType='application/vnd.google-apps.folder' and trashed=false and name contains 'VN'";
+    const r = drv_('get', '/files?q=' + encodeURIComponent(q) + '&corpora=drive&driveId=' + driveId +
+      '&includeItemsFromAllDrives=true&pageSize=1000&fields=nextPageToken,files(id,name,parents)' + (token ? '&pageToken=' + token : ''));
+    (r.files || []).filter(f => KR_TARGET_RE.test(f.name)).forEach(f => {
+      let child = f.id, p = (f.parents || [])[0], guard = 0;
+      while (p && p !== KR_ROOT && guard++ < 3) { child = p; p = parentOf(p); }
+      if (p !== KR_ROOT || child === f.id) return;          // không nằm dưới thư mục game của Drive Hàn
+      const game = meta_(child).name, k = gk_(game);
+      if (k && !KR_MAP_[k]) KR_MAP_[k] = { game: game, folderId: f.id, name: f.name };
+    });
+    token = r.nextPageToken || '';
+  } while (token);
   let over = {}; try { over = JSON.parse(prop_('GAME_MAP') || '{}'); } catch (e) {}
   Object.keys(over).forEach(name => { KR_MAP_[gk_(name)] = { game: name + ' (GAME_MAP)', folderId: over[name], name: '' }; });
   try { c.put('krmap', JSON.stringify(KR_MAP_), 21600); } catch (e) {}
