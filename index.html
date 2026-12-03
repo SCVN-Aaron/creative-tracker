@@ -948,7 +948,7 @@
         <form class="exc-row" id="sub-login" autocomplete="off"><label for="sub-pw" id="sub-pw-l"></label><input type="password" id="sub-pw" autocomplete="current-password"><button type="submit" class="num-btn primary" id="sub-pw-go"></button><button type="button" class="num-btn" id="sub-pw-out" hidden></button></form>
         <p class="exc-msg" id="sub-admin-msg" role="status"></p>
         <div class="pm-scroll"><table class="sub-table" id="sub-admin"></table></div>
-        <div class="sub-actions" id="sub-admin-bulk" hidden><button type="button" class="sub-btn" id="sub-approve-all"></button></div>
+        <div class="sub-actions" id="sub-admin-bulk" hidden><button type="button" class="sub-btn ghost" id="sub-check-all"></button><button type="button" class="sub-btn" id="sub-approve-all"></button></div>
         <h3 class="exc-h" id="sub-mine-title" hidden></h3>
         <div class="pm-scroll"><table class="sub-table" id="sub-mine"></table></div>
       </div>
@@ -2696,7 +2696,7 @@ const SUB_TXT={
   st:{pending:"Chờ duyệt", approved:"Đã duyệt", rejected:"Từ chối", failed:"Lỗi tải lên", replaced:"Đã thay bằng bản mới"},
   admin:"Duyệt video nộp", btn:"Duyệt video", pw:"Mật khẩu admin", login:"Mở", logout:"Đóng", wrongPw:"Sai mật khẩu.", locked:"Sai quá nhiều lần — thử lại sau 10 phút.",
   adminCols:["Ngày nộp","Creator","Game","Số","Khổ · thời lượng","Tên file (sửa được)","Thư mục Drive VN (trống = tự tìm)","+ VN 제작 bên Hàn","Xem",""], krWarn:n=>`Đã duyệt, nhưng chưa chép được sang Drive Hàn: ${n}`,
-  approve:"Duyệt", reject:"Từ chối", approveAll:n=>`Duyệt tất cả ${n} video`, view:"Xem ↗", rejectWhy:"Lý do từ chối (creator sẽ thấy):",
+  approve:"Duyệt", reject:"Từ chối", checkBtn:"Kiểm tra 1 lượt", checking:"Đang kiểm tra…", chkOk:"✓ Không trùng", chkVN:"Trùng trên Drive VN:", chkKR:"Trùng trong VN 제작 (Drive Hàn):", krErrL:"Drive Hàn:", replaceOld:"thay bản cũ (file cũ vào thùng rác)", chkStale:"Tên đã sửa — bấm Kiểm tra 1 lượt lại", chkHint:"Trùng tên: sửa số trong ô tên rồi kiểm tra lại, hoặc giữ tick \"thay bản cũ\".", approveAll:n=>`Duyệt tất cả ${n} video`, view:"Xem ↗", rejectWhy:"Lý do từ chối (creator sẽ thấy):",
   noPending:"Không có video chờ duyệt.", done:"Đã xử lý.", other:"khác…"},
  en:{tab:"Submit", title:"Submit videos to Drive",
   intro:"Approved videos go into the game's folder on the VN Drive, then are copied automatically into the game's \"VN 제작\" folder on the Korea Drive. Pick your name, game and task, then drop all of the week's videos here (all 3 sizes 1920x1080 / 1080x1080 / 1080x1920, or a whole folder) — no renaming, no sign-in. Files with the same base name are grouped as one creative. The tool reads size and duration, assigns creative numbers from the Notion task and names the files. Videos go into Drive once the admin approves them.",
@@ -2716,7 +2716,7 @@ const SUB_TXT={
   st:{pending:"Waiting", approved:"Approved", rejected:"Rejected", failed:"Upload failed", replaced:"Replaced by newer upload"},
   admin:"Approve submitted videos", btn:"Approve", pw:"Admin password", login:"Open", logout:"Close", wrongPw:"Wrong password.", locked:"Too many attempts — try again in 10 minutes.",
   adminCols:["Submitted","Creator","Game","No.","Size · duration","File name (editable)","VN Drive folder (blank = auto)","+ VN 제작 on Korea Drive","View",""], krWarn:n=>`Approved, but not copied to the Korea Drive: ${n}`,
-  approve:"Approve", reject:"Reject", approveAll:n=>`Approve all ${n} videos`, view:"View ↗", rejectWhy:"Reason (the creator will see it):",
+  approve:"Approve", reject:"Reject", checkBtn:"Check all first", checking:"Checking…", chkOk:"✓ No duplicates", chkVN:"Duplicate on VN Drive:", chkKR:"Duplicate in VN 제작 (Korea Drive):", krErrL:"Korea Drive:", replaceOld:"replace old file (old goes to trash)", chkStale:"Name edited — check again", chkHint:"Duplicates: edit the number in the name and check again, or keep \"replace old file\" ticked.", approveAll:n=>`Approve all ${n} videos`, view:"View ↗", rejectWhy:"Reason (the creator will see it):",
   noPending:"Nothing waiting for approval.", done:"Done.", other:"other…"},
  ko:{tab:"영상 제출", title:"드라이브에 영상 제출",
   intro:"승인된 영상은 VN 드라이브의 게임 폴더에 저장되고, 한국 드라이브의 게임 \"VN 제작\" 폴더로 자동 복사됩니다. 이름, 게임, 태스크를 고른 뒤 그 주의 영상을 모두 끌어다 놓으세요 (3개 사이즈 1920x1080 / 1080x1080 / 1080x1920, 폴더째 가능) — 파일명 변경·로그인 필요 없음. 기본 이름이 같은 파일은 하나의 크리에이티브로 묶입니다. 툴이 사이즈와 길이를 읽고 Notion 태스크의 크리에이티브 번호를 붙여 이름을 정합니다. 관리자가 승인하면 드라이브에 올라갑니다.",
@@ -2736,11 +2736,12 @@ const SUB_TXT={
   st:{pending:"승인 대기", approved:"승인됨", rejected:"반려", failed:"업로드 실패", replaced:"새 파일로 교체됨"},
   admin:"제출 영상 승인", btn:"영상 승인", pw:"관리자 비밀번호", login:"열기", logout:"닫기", wrongPw:"비밀번호가 틀렸습니다.", locked:"시도 횟수 초과 — 10분 후 다시 시도하세요.",
   adminCols:["제출일","크리에이터","게임","번호","사이즈 · 길이","파일명 (수정 가능)","VN 드라이브 폴더 (비우면 자동)","+ 한국 드라이브 VN 제작","보기",""], krWarn:n=>`승인됨 — 한국 드라이브 복사 실패: ${n}`,
-  approve:"승인", reject:"반려", approveAll:n=>`영상 ${n}개 모두 승인`, view:"보기 ↗", rejectWhy:"반려 사유 (크리에이터에게 표시):",
+  approve:"승인", reject:"반려", checkBtn:"한 번에 확인", checking:"확인 중…", chkOk:"✓ 중복 없음", chkVN:"VN 드라이브 중복:", chkKR:"VN 제작(한국 드라이브) 중복:", krErrL:"한국 드라이브:", replaceOld:"기존 파일 교체 (기존 파일은 휴지통으로)", chkStale:"이름 수정됨 — 다시 확인", chkHint:"중복: 이름의 번호를 바꾸고 다시 확인하거나 \"기존 파일 교체\"를 유지하세요.", approveAll:n=>`영상 ${n}개 모두 승인`, view:"보기 ↗", rejectWhy:"반려 사유 (크리에이터에게 표시):",
   noPending:"승인 대기 중인 영상이 없습니다.", done:"처리 완료.", other:"기타…"}};
 const ST=()=>SUB_TXT[LANG]||SUB_TXT.en;
 let SUB_CREATOR="", SUB_GAME="", SUB_TASK="", SUB_FILES=[], SUB_LIST=null, SUB_ADMIN=null, SUB_BUSY=false;
 try{ SUB_CREATOR=localStorage.getItem("ct-sub-creator")||""; }catch(e){}
+let SUB_EDIT={}, SUB_CHECK={};   // khu duyệt: giá trị đã sửa + kết quả "Kiểm tra 1 lượt" theo ID (giữ lại khi danh sách làm mới)
 let SUB_PW=""; try{ SUB_PW=sessionStorage.getItem("ct-sub-pw")||""; }catch(e){}
 
 // "90037~90044", "90374-90377", "90001 ~ 90011", "90057", "01~08" → danh sách số (giữ số 0 đứng đầu)
@@ -2962,18 +2963,36 @@ function renderSubAdmin(){
   const t=document.getElementById("sub-admin"), bulk=document.getElementById("sub-admin-bulk");
   if(!SUB_ADMIN){ t.innerHTML=""; bulk.hidden=true; return; }
   const pend=SUB_ADMIN.filter(r=>r.status==="pending"||r.status==="approving");
-  bulk.hidden=pend.length<2; document.getElementById("sub-approve-all").textContent=L.approveAll(pend.length);
+  bulk.hidden=!pend.length; document.getElementById("sub-approve-all").textContent=L.approveAll(pend.length);
+  document.getElementById("sub-check-all").textContent=L.checkBtn; document.getElementById("sub-approve-all").hidden=pend.length<2;
   if(!pend.length){ t.innerHTML=`<tbody><tr><td class="dim" style="padding:12px 18px">${escH(L.noPending)}</td></tr></tbody>`; return; }
-  t.innerHTML=`<thead><tr>${L.adminCols.map(c=>`<th>${escH(c)}</th>`).join("")}</tr></thead><tbody>`+pend.map(r=>`<tr data-id="${escH(r.id)}"><td>${subDay(r.time)}</td><td>${escH(r.creator)}</td><td>${escH(r.game)}</td><td>${escH(r.number)}</td><td>${escH(r.w+"x"+r.h)} · ${escH(r.dur)}s<div class="dim">${escH(r.orig||"")}</div></td><td><input class="nm" data-f="name" value="${escH(r.name)}"></td><td><input data-f="folder" size="14" value="${escH(r.folderId||"")}" placeholder="auto"></td><td style="white-space:nowrap"><input type="checkbox" data-f="kr" checked aria-label="Drive KR"> <input data-f="krfolder" size="12" placeholder="VN 제작 ID" value="${escH((subDriveRow(r.game)||{})["Videos folder"]||"")}"></td><td><a href="https://drive.google.com/file/d/${encodeURIComponent(r.fileId)}/view" target="_blank" rel="noopener">${escH(L.view)}</a></td><td style="white-space:nowrap"><button type="button" class="sub-btn sm" data-act="approve">${escH(L.approve)}</button> <button type="button" class="sub-btn sm ghost" data-act="reject">${escH(L.reject)}</button></td></tr>`).join("")+"</tbody>";
+  t.innerHTML=`<thead><tr>${L.adminCols.map(c=>`<th>${escH(c)}</th>`).join("")}</tr></thead><tbody>`+pend.map(r=>{ const E=SUB_EDIT[r.id]||{}, nm=E.name??r.name;
+    return `<tr data-id="${escH(r.id)}"><td>${subDay(r.time)}</td><td>${escH(r.creator)}</td><td>${escH(r.game)}</td><td>${escH(r.number)}</td><td>${escH(r.w+"x"+r.h)} · ${escH(r.dur)}s<div class="dim">${escH(r.orig||"")}</div></td><td><input class="nm" data-f="name" value="${escH(nm)}">${subChkHtml(r.id,nm)}</td><td><input data-f="folder" size="14" value="${escH(E.folder??(r.folderId||""))}" placeholder="auto"></td><td style="white-space:nowrap"><input type="checkbox" data-f="kr" ${(E.kr??true)?"checked":""} aria-label="Drive KR"> <input data-f="krfolder" size="12" placeholder="VN 제작 ID" value="${escH(E.krfolder??((subDriveRow(r.game)||{})["Videos folder"]||""))}"></td><td><a href="https://drive.google.com/file/d/${encodeURIComponent(r.fileId)}/view" target="_blank" rel="noopener">${escH(L.view)}</a></td><td style="white-space:nowrap"><button type="button" class="sub-btn sm" data-act="approve">${escH(L.approve)}</button> <button type="button" class="sub-btn sm ghost" data-act="reject">${escH(L.reject)}</button></td></tr>`; }).join("")+"</tbody>";
+}
+// Kết quả "Kiểm tra 1 lượt" của 1 dòng (hiện ngay dưới ô tên file)
+function subChkHtml(id,nm){
+  const L=ST(), c=SUB_CHECK[id]; if(!c) return "";
+  if(c.name!==nm) return `<div class="warn">${escH(L.chkStale)}</div>`;
+  const lk=a=>a.map(x=>`<a href="${escH(x.url)}" target="_blank" rel="noopener">${escH(x.name)}</a>`).join(", ");
+  let h="";
+  if(c.vnNote) h+=`<div class="warn">${escH(c.vnNote)}</div>`;
+  if(c.vn.length) h+=`<div class="bad">${escH(L.chkVN)} ${lk(c.vn)}</div>`;
+  if(c.kr.length) h+=`<div class="bad">${escH(L.chkKR)} ${lk(c.kr)}</div>`;
+  if(c.krErr) h+=`<div class="warn">${escH(L.krErrL)} ${escH(c.krErr)}</div>`;
+  if(c.vn.length||c.kr.length){ const rp=(SUB_EDIT[id]||{}).replace??true;
+    h+=`<label class="dim" style="display:block;margin-top:3px"><input type="checkbox" data-f="replace" ${rp?"checked":""}> ${escH(L.replaceOld)}</label>`; }
+  else if(!c.krErr&&!c.vnNote) h+=`<div style="color:#2f855a">${escH(L.chkOk)}</div>`;
+  return h;
 }
 async function subPost(body){
   const r=await fetch(SUB_API,{method:"POST",body:JSON.stringify(body)});   // text/plain: không cần preflight CORS
   const j=await r.json(); if(!j.ok) throw new Error(j.error||"error"); return j;
 }
-async function subLoad(){
+async function subLoad(force){
   if(!SUB_API) return;
   try{ const r=await fetch(SUB_API+"?action=list",{cache:"no-store"}); const j=await r.json(); if(j.ok) SUB_LIST=j.rows; }catch(e){}
-  if(SUB_PW) await subAdminLoad(true);
+  const dlg=document.getElementById("sub-dlg");
+  if(SUB_PW&&(force||!(dlg&&dlg.open))) await subAdminLoad(true);
   if(VIEW==="sub") renderSub();
 }
 async function subAdminLoad(quiet){
@@ -3059,7 +3078,9 @@ subDlg.addEventListener("click",e=>{ if(e.target===subDlg) subDlg.close(); });
 document.getElementById("sub-pw-out").addEventListener("click",()=>{ SUB_PW=""; SUB_ADMIN=null; try{ sessionStorage.removeItem("ct-sub-pw"); }catch(e){} renderSubAdmin(); });
 async function subDecide(tr,act,note){
   const id=tr.dataset.id, val=k=>(tr.querySelector(`[data-f="${k}"]`)||{}).value||"", kr=tr.querySelector('[data-f="kr"]');
-  const j=await subPost({action:act, pw:SUB_PW, id, name:val("name"), folderId:val("folder"), krFolderId:val("krfolder"), kr:kr?kr.checked:true, note:note||""});
+  const rp=tr.querySelector('[data-f="replace"]');
+  const j=await subPost({action:act, pw:SUB_PW, id, name:val("name"), folderId:val("folder"), krFolderId:val("krfolder"), kr:kr?kr.checked:true, replace:rp?rp.checked:true, note:note||""});
+  delete SUB_EDIT[id]; delete SUB_CHECK[id];
   if(j.kr&&j.kr!=="ok") throw new Error(ST().krWarn(j.kr));
 }
 document.getElementById("sub-admin").addEventListener("click",async e=>{
@@ -3068,13 +3089,30 @@ document.getElementById("sub-admin").addEventListener("click",async e=>{
   let note=""; if(b.dataset.act==="reject"){ note=prompt(L.rejectWhy,""); if(note===null) return; }
   tr.querySelectorAll("button").forEach(x=>x.disabled=true);
   try{ await subDecide(tr,b.dataset.act,note); msg.textContent=L.done; }catch(err){ msg.textContent=L.err(err.message); }
-  await subLoad();
+  await subLoad(true);
+});
+// Ghi lại giá trị admin sửa (để làm mới danh sách không mất); sửa tên → kết quả kiểm tra cũ hiện "kiểm tra lại"
+["input","change"].forEach(ev=>document.getElementById("sub-admin").addEventListener(ev,e=>{
+  const el=e.target.closest("[data-f]"), tr=e.target.closest("tr[data-id]"); if(!el||!tr) return;
+  const E=SUB_EDIT[tr.dataset.id]=SUB_EDIT[tr.dataset.id]||{};
+  E[el.dataset.f]=el.type==="checkbox"?el.checked:el.value;
+  if(el.dataset.f==="name"&&ev==="change") renderSubAdmin();
+}));
+document.getElementById("sub-check-all").addEventListener("click",async e=>{
+  const L=ST(), msg=document.getElementById("sub-admin-msg");
+  const items=[...document.querySelectorAll("#sub-admin tr[data-id]")].map(tr=>{ const v=k=>(tr.querySelector(`[data-f="${k}"]`)||{}).value||"", kr=tr.querySelector('[data-f="kr"]');
+    return {id:tr.dataset.id, name:v("name"), folderId:v("folder"), krFolderId:v("krfolder"), kr:kr?kr.checked:true}; });
+  e.target.disabled=true; msg.textContent=L.checking;
+  try{ const j=await subPost({action:"check", pw:SUB_PW, items}); j.rows.forEach(r=>SUB_CHECK[r.id]=r);
+    msg.textContent=j.rows.some(r=>r.vn.length||r.kr.length)?L.chkHint:""; renderSubAdmin(); }
+  catch(err){ msg.textContent=L.err(err.message); }
+  e.target.disabled=false;
 });
 document.getElementById("sub-approve-all").addEventListener("click",async e=>{
   const L=ST(), msg=document.getElementById("sub-admin-msg"), rows=[...document.querySelectorAll("#sub-admin tr[data-id]")];
   e.target.disabled=true; let bad=0;
   for(const tr of rows){ try{ await subDecide(tr,"approve"); }catch(err){ bad++; msg.textContent=L.err(err.message); } }
-  if(!bad) msg.textContent=L.done; e.target.disabled=false; await subLoad();
+  if(!bad) msg.textContent=L.done; e.target.disabled=false; await subLoad(true);
 });
 subLoad();
 setInterval(()=>{ if(VIEW==="sub"&&!SUB_BUSY&&document.visibilityState==="visible") subLoad(); },60000);
