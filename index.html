@@ -781,8 +781,6 @@
         <div class="pm-scroll"><table class="sub-table" id="sub-files"></table></div>
         <div class="sub-actions"><button type="button" class="sub-btn" id="sub-send" disabled></button><button type="button" class="sub-btn ghost" id="sub-clear"></button><span class="sub-msg" id="sub-msg" role="status"></span></div>
       </div>
-      <h2 class="ov-h sub-h2" id="sub-mine-title"></h2>
-      <div class="pm-scroll"><table class="sub-table" id="sub-mine"></table></div>
     </div>
   </div>
 
@@ -951,6 +949,8 @@
         <p class="exc-msg" id="sub-admin-msg" role="status"></p>
         <div class="pm-scroll"><table class="sub-table" id="sub-admin"></table></div>
         <div class="sub-actions" id="sub-admin-bulk" hidden><button type="button" class="sub-btn" id="sub-approve-all"></button></div>
+        <h3 class="exc-h" id="sub-mine-title" hidden></h3>
+        <div class="pm-scroll"><table class="sub-table" id="sub-mine"></table></div>
       </div>
     </dialog>
 <script>
@@ -2692,7 +2692,7 @@ const SUB_TXT={
     e==="network"?"trình duyệt bị chặn khi gửi file lên Google Drive (mạng / tiện ích chặn / CORS)":
     /^upload 4/.test(e)?"Google Drive từ chối ("+e+")":e==="size"?"file quá lớn (tối đa 2 GB)":e==="busy"?"máy chủ đang quá tải, thử lại sau 1 giờ":e),
   dupDrive:"số này đã có trên Drive", openDrive:"xem file trên Drive ↗", dupSub:"số này đã nộp", dupHere:"trùng số trong danh sách", noNum:"chưa có số",
-  mine:n=>`Video đã nộp${n?` — ${n}`:""}`, mineCols:["Ngày nộp","Game","Số","Khổ","Tên file","Trạng thái","Ghi chú"], none:"Chưa có video nào.",
+  mine:n=>`Lịch sử nộp (log) — ${n} video`, mineCols:["Ngày nộp","Creator","Game","Số","Khổ","Tên file","Trạng thái","Ghi chú"], none:"Chưa có video nào.",
   st:{pending:"Chờ duyệt", approved:"Đã duyệt", rejected:"Từ chối", failed:"Lỗi tải lên"},
   admin:"Duyệt video nộp", btn:"Duyệt video", pw:"Mật khẩu admin", login:"Mở", logout:"Đóng", wrongPw:"Sai mật khẩu.", locked:"Sai quá nhiều lần — thử lại sau 10 phút.",
   adminCols:["Ngày nộp","Creator","Game","Số","Khổ · thời lượng","Tên file (sửa được)","Thư mục Drive VN (trống = tự tìm)","+ VN 제작 bên Hàn","Xem",""], krWarn:n=>`Đã duyệt, nhưng chưa chép được sang Drive Hàn: ${n}`,
@@ -2712,7 +2712,7 @@ const SUB_TXT={
     e==="network"?"the browser was blocked sending the file to Google Drive (network / blocker extension / CORS)":
     /^upload 4/.test(e)?"Google Drive refused ("+e+")":e==="size"?"file too large (max 2 GB)":e==="busy"?"server busy, try again in an hour":e),
   dupDrive:"already on Drive", openDrive:"open the file on Drive ↗", dupSub:"already submitted", dupHere:"duplicate in this list", noNum:"no number",
-  mine:n=>`Submitted videos${n?` — ${n}`:""}`, mineCols:["Submitted","Game","No.","Size","File name","Status","Note"], none:"No videos yet.",
+  mine:n=>`Submission log — ${n} videos`, mineCols:["Submitted","Creator","Game","No.","Size","File name","Status","Note"], none:"No videos yet.",
   st:{pending:"Waiting", approved:"Approved", rejected:"Rejected", failed:"Upload failed"},
   admin:"Approve submitted videos", btn:"Approve", pw:"Admin password", login:"Open", logout:"Close", wrongPw:"Wrong password.", locked:"Too many attempts — try again in 10 minutes.",
   adminCols:["Submitted","Creator","Game","No.","Size · duration","File name (editable)","VN Drive folder (blank = auto)","+ VN 제작 on Korea Drive","View",""], krWarn:n=>`Approved, but not copied to the Korea Drive: ${n}`,
@@ -2732,7 +2732,7 @@ const SUB_TXT={
     e==="network"?"브라우저가 구글 드라이브 전송을 차단함 (네트워크 / 차단 확장 프로그램 / CORS)":
     /^upload 4/.test(e)?"구글 드라이브가 거부함 ("+e+")":e==="size"?"파일이 너무 큼 (최대 2GB)":e==="busy"?"서버 과부하, 1시간 후 다시 시도":e),
   dupDrive:"드라이브에 이미 있음", openDrive:"드라이브에서 파일 보기 ↗", dupSub:"이미 제출함", dupHere:"목록 내 번호 중복", noNum:"번호 없음",
-  mine:n=>`제출한 영상${n?` — ${n}`:""}`, mineCols:["제출일","게임","번호","사이즈","파일명","상태","메모"], none:"아직 영상이 없습니다.",
+  mine:n=>`제출 기록 (log) — ${n}개`, mineCols:["제출일","크리에이터","게임","번호","사이즈","파일명","상태","메모"], none:"아직 영상이 없습니다.",
   st:{pending:"승인 대기", approved:"승인됨", rejected:"반려", failed:"업로드 실패"},
   admin:"제출 영상 승인", btn:"영상 승인", pw:"관리자 비밀번호", login:"열기", logout:"닫기", wrongPw:"비밀번호가 틀렸습니다.", locked:"시도 횟수 초과 — 10분 후 다시 시도하세요.",
   adminCols:["제출일","크리에이터","게임","번호","사이즈 · 길이","파일명 (수정 가능)","VN 드라이브 폴더 (비우면 자동)","+ 한국 드라이브 VN 제작","보기",""], krWarn:n=>`승인됨 — 한국 드라이브 복사 실패: ${n}`,
@@ -2912,18 +2912,19 @@ function renderSub(){
   const ready=SUB_FILES.filter(f=>!f.st&&f.w&&!subIssue(f));
   const sb=document.getElementById("sub-send"); sb.textContent=L.send(ready.length); sb.disabled=!SUB_API||SUB_BUSY||!ready.length||!SUB_CREATOR||!SUB_GAME;
   const cb=document.getElementById("sub-clear"); cb.textContent=L.clear; cb.hidden=!SUB_FILES.length; cb.disabled=SUB_BUSY;
-  renderSubMine(); renderSubAdmin();
+  renderSubAdmin();
 }
 function wkLabelOf(p){ const d=periodStart(p); return d?`${String(d.getDate()).padStart(2,"0")}/${String(d.getMonth()+1).padStart(2,"0")}`:p; }
 function subStatus(s){ const L=ST(); return `<span class="sub-st ${escH(s)}">${escH(L.st[s]||s)}</span>`; }
 const subDay=t=>{ const d=new Date(t); return isNaN(d)?escH(String(t||"").slice(0,10)):`${String(d.getDate()).padStart(2,"0")}/${String(d.getMonth()+1).padStart(2,"0")}`; };
+// Lịch sử nộp: chỉ admin xem, nằm trong hộp "Duyệt video" (không hiện trên tab Nộp video)
 function renderSubMine(){
-  const L=ST(), rows=(SUB_LIST||[]).filter(r=>SUB_CREATOR&&r.creator.toLowerCase()===SUB_CREATOR.toLowerCase()).slice().reverse().slice(0,60);
-  document.getElementById("sub-mine-title").textContent=L.mine(SUB_CREATOR);
-  const t=document.getElementById("sub-mine");
-  if(!SUB_API||!SUB_CREATOR){ t.innerHTML=""; return; }
-  if(!rows.length){ t.innerHTML=`<tbody><tr><td class="dim" style="padding:12px 18px">${escH(L.none)}</td></tr></tbody>`; return; }
-  t.innerHTML=`<thead><tr>${L.mineCols.map(c=>`<th>${escH(c)}</th>`).join("")}</tr></thead><tbody>`+rows.map(r=>`<tr><td>${subDay(r.time)}</td><td>${escH(r.game)}</td><td>${escH(r.number)}</td><td>${escH(r.w&&r.h?r.w+"x"+r.h:"")}</td><td class="nm">${escH(r.name)}</td><td>${subStatus(r.status)}</td><td>${escH(r.note||"")}</td></tr>`).join("")+"</tbody>";
+  const L=ST(), t=document.getElementById("sub-mine"), h=document.getElementById("sub-mine-title");
+  const rows=(SUB_ADMIN||[]).filter(r=>r.status&&r.status!=="uploading"&&r.status!=="pending"&&r.status!=="approving").slice().reverse().slice(0,200);
+  h.hidden=!SUB_ADMIN; h.textContent=L.mine(rows.length);
+  if(!SUB_ADMIN){ t.innerHTML=""; return; }
+  if(!rows.length){ t.innerHTML=`<tbody><tr><td class="dim" style="padding:8px 0">${escH(L.none)}</td></tr></tbody>`; return; }
+  t.innerHTML=`<thead><tr>${L.mineCols.map(c=>`<th>${escH(c)}</th>`).join("")}</tr></thead><tbody>`+rows.map(r=>`<tr><td>${subDay(r.time)}</td><td>${escH(r.creator)}</td><td>${escH(r.game)}</td><td>${escH(r.number)}</td><td>${escH(r.w&&r.h?r.w+"x"+r.h:"")}</td><td class="nm">${r.fileId?`<a href="https://drive.google.com/file/d/${encodeURIComponent(r.fileId)}/view" target="_blank" rel="noopener">${escH(r.name)}</a>`:escH(r.name)}</td><td>${subStatus(r.status)}</td><td>${escH(r.note||"")}</td></tr>`).join("")+"</tbody>";
 }
 function renderSubAdmin(){
   const L=ST();
@@ -2932,6 +2933,7 @@ function renderSubAdmin(){
   document.getElementById("sub-pw-go").textContent=L.login;
   const out=document.getElementById("sub-pw-out"); out.textContent=L.logout; out.hidden=true;
   document.getElementById("sub-login").hidden=!!SUB_ADMIN;
+  renderSubMine();
   const t=document.getElementById("sub-admin"), bulk=document.getElementById("sub-admin-bulk");
   if(!SUB_ADMIN){ t.innerHTML=""; bulk.hidden=true; return; }
   const pend=SUB_ADMIN.filter(r=>r.status==="pending"||r.status==="approving");
