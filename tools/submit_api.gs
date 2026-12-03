@@ -6,7 +6,8 @@
  * File được tải thẳng lên một thư mục "chờ duyệt" trên Drive (qua link tải lên tạm do script này cấp,
  * file không đi qua máy chủ Apps Script nên không giới hạn 50 MB).
  * Admin (anh) duyệt trên dashboard bằng mật khẩu → script đổi tên file và chuyển vào thư mục VN của game,
- * đúng thư mục khổ (1.16x9 / 2.9x16 / 3.1x1). Từ chối → file chuyển vào thư mục _Rejected, kèm lý do.
+ * đúng thư mục khổ (1.16x9 / 2.9x16 / 3.1x1), và chép thêm 1 bản vào thư mục Drive Hàn của game
+ * (thư mục "영상" cạnh thư mục VN, đúng thư mục khổ 16x9 / 1x1 / 9x16). Từ chối → file chuyển vào thư mục _Rejected, kèm lý do.
  *
  * Cài 1 lần:
  *  1. Tạo Google Sheet mới tên "Creative Tracker — Submissions" (để trống) → Extensions → Apps Script
@@ -26,7 +27,7 @@
  * không đưa được file vào thư mục game.
  */
 const HEAD = ['ID', 'Time', 'Creator', 'Game', 'Task', 'Number', 'Lang', 'Width', 'Height', 'Duration',
-  'Original name', 'Bytes', 'Final name', 'Folder ID', 'File ID', 'Status', 'Note', 'Decided'];
+  'Original name', 'Bytes', 'Final name', 'Folder ID', 'File ID', 'Status', 'Note', 'Decided', 'KR file ID'];
 const MAX_BYTES = 2 * 1024 * 1024 * 1024;   // tối đa 2 GB mỗi file
 const MAX_PER_HOUR = 300;                    // chặn spam: tối đa số file nhận mỗi giờ
 const MAX_FAILS = 8, FAIL_WINDOW = 600;      // sai mật khẩu quá 8 lần / 10 phút thì khoá tạm
@@ -72,11 +73,19 @@ function subfolder_(parent, name) {
   return drv_('post', '/files', { name: name, mimeType: 'application/vnd.google-apps.folder', parents: [parent] }).id;
 }
 // Thư mục khổ trong thư mục VN: 16x9 / 9x16 / 1x1 (nhận cả "1.16x9", "16:9", "16x9"…); chưa có thì tạo "1.16x9"…
-function sizeFolder_(vn, w, h) {
+// plain = true (Drive Hàn): tạo thư mục tên "16x9" / "9x16" / "1x1"
+function sizeFolder_(vn, w, h, plain) {
   const key = w > h ? '16x9' : h > w ? '9x16' : '1x1';
-  const make = { '16x9': '1.16x9', '9x16': '2.9x16', '1x1': '3.1x1' }[key];
+  const make = plain ? key : { '16x9': '1.16x9', '9x16': '2.9x16', '1x1': '3.1x1' }[key];
   const f = children_(vn, true).find(x => x.name.replace(/:/g, 'x').replace(/^\s*\d+\.\s*/, '').trim() === key);
   return f ? f.id : subfolder_(vn, make);
+}
+// Thư mục Drive Hàn của game: thư mục "영상" nằm cạnh thư mục VN (cùng thư mục game); không có thì null
+function krFolder_(vn) {
+  const game = (drv_('get', '/files/' + vn + '?fields=parents').parents || [])[0];
+  if (!game) return null;
+  const f = children_(game, true).find(x => /영상/.test(x.name) && !/VN|베트남|제작/i.test(x.name));
+  return f ? f.id : null;
 }
 
 function checkPw_(pw) {
@@ -171,7 +180,21 @@ function approve_(b) {
   drv_('patch', '/files/' + r['File ID'] + '?addParents=' + target + '&removeParents=' + (f.parents || []).join(','), { name: name, description: '' });
   set_(r.row, 'Final name', name); set_(r.row, 'Folder ID', vn);
   set_(r.row, 'Status', 'approved'); set_(r.row, 'Decided', new Date());
-  return { ok: true };
+  // Chép 1 bản sang Drive Hàn (shared drive không cho 1 file nằm 2 thư mục nên phải chép)
+  let kr = '';
+  if (b.kr !== false) {
+    try {
+      const krRoot = krFolder_(vn);
+      if (!krRoot) kr = 'no KR folder';
+      else {
+        const krDir = sizeFolder_(krRoot, +r['Width'], +r['Height'], true);
+        if (children_(krDir, false).some(x => x.name === name)) kr = 'KR: duplicate name';
+        else { const c = drv_('post', '/files/' + r['File ID'] + '/copy', { name: name, parents: [krDir] }); set_(r.row, 'KR file ID', c.id); kr = 'ok'; }
+      }
+    } catch (err) { kr = 'KR: ' + String(err.message || err).slice(0, 150); }
+    if (kr !== 'ok') set_(r.row, 'Note', kr);
+  }
+  return { ok: true, kr: kr };
 }
 
 function reject_(b) {
