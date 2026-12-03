@@ -2691,9 +2691,9 @@ const SUB_TXT={
     e==="origin"?"trang này không được phép nộp — mở tool từ link GitHub (scvn-aaron.github.io)":
     e==="network"?"trình duyệt bị chặn khi gửi file lên Google Drive (mạng / tiện ích chặn / CORS)":
     /^upload 4/.test(e)?"Google Drive từ chối ("+e+")":e==="size"?"file quá lớn (tối đa 2 GB)":e==="busy"?"máy chủ đang quá tải, thử lại sau 1 giờ":e),
-  dupDrive:"số này đã có trên Drive", openDrive:"xem file trên Drive ↗", dupSub:"số này đã nộp", dupHere:"trùng số trong danh sách", noNum:"chưa có số",
+  dupDrive:"số này đã có trên Drive — duyệt xong sẽ thay file cũ", openDrive:"xem file trên Drive ↗", dupSub:"số này đã nộp — bản mới sẽ thay bản cũ", dupHere:"trùng số trong danh sách", noNum:"chưa có số",
   mine:n=>`Lịch sử nộp (log) — ${n} video`, mineCols:["Ngày nộp","Creator","Game","Số","Khổ","Tên file","Trạng thái","Ghi chú"], none:"Chưa có video nào.",
-  st:{pending:"Chờ duyệt", approved:"Đã duyệt", rejected:"Từ chối", failed:"Lỗi tải lên"},
+  st:{pending:"Chờ duyệt", approved:"Đã duyệt", rejected:"Từ chối", failed:"Lỗi tải lên", replaced:"Đã thay bằng bản mới"},
   admin:"Duyệt video nộp", btn:"Duyệt video", pw:"Mật khẩu admin", login:"Mở", logout:"Đóng", wrongPw:"Sai mật khẩu.", locked:"Sai quá nhiều lần — thử lại sau 10 phút.",
   adminCols:["Ngày nộp","Creator","Game","Số","Khổ · thời lượng","Tên file (sửa được)","Thư mục Drive VN (trống = tự tìm)","+ VN 제작 bên Hàn","Xem",""], krWarn:n=>`Đã duyệt, nhưng chưa chép được sang Drive Hàn: ${n}`,
   approve:"Duyệt", reject:"Từ chối", approveAll:n=>`Duyệt tất cả ${n} video`, view:"Xem ↗", rejectWhy:"Lý do từ chối (creator sẽ thấy):",
@@ -2711,9 +2711,9 @@ const SUB_TXT={
     e==="origin"?"submitting isn't allowed from this page — open the tool from the GitHub link (scvn-aaron.github.io)":
     e==="network"?"the browser was blocked sending the file to Google Drive (network / blocker extension / CORS)":
     /^upload 4/.test(e)?"Google Drive refused ("+e+")":e==="size"?"file too large (max 2 GB)":e==="busy"?"server busy, try again in an hour":e),
-  dupDrive:"already on Drive", openDrive:"open the file on Drive ↗", dupSub:"already submitted", dupHere:"duplicate in this list", noNum:"no number",
+  dupDrive:"already on Drive — approving replaces the old file", openDrive:"open the file on Drive ↗", dupSub:"already submitted — this one replaces the earlier upload", dupHere:"duplicate in this list", noNum:"no number",
   mine:n=>`Submission log — ${n} videos`, mineCols:["Submitted","Creator","Game","No.","Size","File name","Status","Note"], none:"No videos yet.",
-  st:{pending:"Waiting", approved:"Approved", rejected:"Rejected", failed:"Upload failed"},
+  st:{pending:"Waiting", approved:"Approved", rejected:"Rejected", failed:"Upload failed", replaced:"Replaced by newer upload"},
   admin:"Approve submitted videos", btn:"Approve", pw:"Admin password", login:"Open", logout:"Close", wrongPw:"Wrong password.", locked:"Too many attempts — try again in 10 minutes.",
   adminCols:["Submitted","Creator","Game","No.","Size · duration","File name (editable)","VN Drive folder (blank = auto)","+ VN 제작 on Korea Drive","View",""], krWarn:n=>`Approved, but not copied to the Korea Drive: ${n}`,
   approve:"Approve", reject:"Reject", approveAll:n=>`Approve all ${n} videos`, view:"View ↗", rejectWhy:"Reason (the creator will see it):",
@@ -2731,9 +2731,9 @@ const SUB_TXT={
     e==="origin"?"이 페이지에서는 제출할 수 없음 — GitHub 링크(scvn-aaron.github.io)로 여세요":
     e==="network"?"브라우저가 구글 드라이브 전송을 차단함 (네트워크 / 차단 확장 프로그램 / CORS)":
     /^upload 4/.test(e)?"구글 드라이브가 거부함 ("+e+")":e==="size"?"파일이 너무 큼 (최대 2GB)":e==="busy"?"서버 과부하, 1시간 후 다시 시도":e),
-  dupDrive:"드라이브에 이미 있음", openDrive:"드라이브에서 파일 보기 ↗", dupSub:"이미 제출함", dupHere:"목록 내 번호 중복", noNum:"번호 없음",
+  dupDrive:"드라이브에 이미 있음 — 승인 시 기존 파일 교체", openDrive:"드라이브에서 파일 보기 ↗", dupSub:"이미 제출함 — 새 파일로 교체", dupHere:"목록 내 번호 중복", noNum:"번호 없음",
   mine:n=>`제출 기록 (log) — ${n}개`, mineCols:["제출일","크리에이터","게임","번호","사이즈","파일명","상태","메모"], none:"아직 영상이 없습니다.",
-  st:{pending:"승인 대기", approved:"승인됨", rejected:"반려", failed:"업로드 실패"},
+  st:{pending:"승인 대기", approved:"승인됨", rejected:"반려", failed:"업로드 실패", replaced:"새 파일로 교체됨"},
   admin:"제출 영상 승인", btn:"영상 승인", pw:"관리자 비밀번호", login:"열기", logout:"닫기", wrongPw:"비밀번호가 틀렸습니다.", locked:"시도 횟수 초과 — 10분 후 다시 시도하세요.",
   adminCols:["제출일","크리에이터","게임","번호","사이즈 · 길이","파일명 (수정 가능)","VN 드라이브 폴더 (비우면 자동)","+ 한국 드라이브 VN 제작","보기",""], krWarn:n=>`승인됨 — 한국 드라이브 복사 실패: ${n}`,
   approve:"승인", reject:"반려", approveAll:n=>`영상 ${n}개 모두 승인`, view:"보기 ↗", rejectWhy:"반려 사유 (크리에이터에게 표시):",
@@ -2870,8 +2870,14 @@ function subIssue(f){
   const L=ST(); if(f.bad) return L.unreadable; if(!f.num) return L.noNum;
   const k=gameKey(SUB_GAME), o=subOrient(f);
   if(SUB_FILES.some(x=>x!==f&&x.num===f.num&&(subOrient(x)===o||(x.g!==f.g&&x.g!==undefined)))) return L.dupHere;
-  if((DONE||[]).some(r=>(DRIVE_ALIAS[gameKey(r.game)]||gameKey(r.game))===k&&String(r.n)===String(+f.num))) return L.dupDrive;
+  return "";
+}
+// Không chặn: số đã có trên Drive / đã nộp → bản mới sẽ THAY bản cũ khi admin duyệt (cùng số + cùng khổ)
+function subWarn(f){
+  if(!f.num||!f.w) return "";
+  const L=ST(), k=gameKey(SUB_GAME), o=subOrient(f);
   if((SUB_LIST||[]).some(r=>gameKey(r.game)===k&&String(+r.number)===String(+f.num)&&(r.status==="pending"||r.status==="approved")&&(+r.w>+r.h?"16x9":+r.h>+r.w?"9x16":"1x1")===o)) return L.dupSub;
+  if((DONE||[]).some(r=>(DRIVE_ALIAS[gameKey(r.game)]||gameKey(r.game))===k&&String(r.n)===String(+f.num))) return L.dupDrive;
   return "";
 }
 function renderSub(){
@@ -2905,7 +2911,7 @@ function renderSub(){
       const first=f.g!==undefined&&(i===0||SUB_FILES[i-1].g!==f.g), grp=first?subGroupOf(f):null;
       const miss=grp?["16x9","1x1","9x16"].filter(o=>!grp.some(x=>subOrient(x)===o)):[];
       const gcell=f.g===undefined?"<td></td>":first?`<td rowspan="${grp.length}" class="sub-g"><b>${f.g+1}</b>${miss.length?`<div class="warn">${escH(L.miss(miss.map(o=>({"16x9":"1920x1080","1x1":"1080x1080","9x16":"1080x1920"})[o]).join(", ")))}</div>`:""}${grp.filter(x=>subOrient(x)===subOrient(f)).length<grp.length&&new Set(grp.map(subOrient)).size<grp.length?`<div class="warn">${escH(L.dupSize)}</div>`:""}</td>`:"";
-      h+=`<tr class="${first&&i?"g0":""}">${gcell}<td>${escH(f.file.name)}<div class="dim">${(f.file.size/1048576).toFixed(1)} MB</div></td><td>${f.w?`${f.w}x${f.h}`:f.bad?"":escH(L.reading)}</td><td>${f.w?Math.round(f.dur)+"s":""}</td><td>${numSel}</td><td class="nm">${escH(nm)}${iss?`<div class="bad">${escH(iss)}${iss===L.dupDrive&&subDriveLink(f)?` · <a href="${subDriveLink(f)}" target="_blank" rel="noopener">${escH(L.openDrive)}</a>`:""}</div>`:""}${f.w&&!["1920x1080","1080x1080","1080x1920"].includes(f.w+"x"+f.h)?`<div class="warn">${escH(L.oddSize)}</div>`:""}</td><td>${tail}</td></tr>`;
+      h+=`<tr class="${first&&i?"g0":""}">${gcell}<td>${escH(f.file.name)}<div class="dim">${(f.file.size/1048576).toFixed(1)} MB</div></td><td>${f.w?`${f.w}x${f.h}`:f.bad?"":escH(L.reading)}</td><td>${f.w?Math.round(f.dur)+"s":""}</td><td>${numSel}</td><td class="nm">${escH(nm)}${iss?`<div class="bad">${escH(iss)}</div>`:""}${!iss&&!f.st&&subWarn(f)?`<div class="warn">${escH(subWarn(f))}${subWarn(f)===L.dupDrive&&subDriveLink(f)?` · <a href="${subDriveLink(f)}" target="_blank" rel="noopener">${escH(L.openDrive)}</a>`:""}</div>`:""}${f.w&&!["1920x1080","1080x1080","1080x1920"].includes(f.w+"x"+f.h)?`<div class="warn">${escH(L.oddSize)}</div>`:""}</td><td>${tail}</td></tr>`;
     });
     ft.innerHTML=h+"</tbody>";
   }

@@ -9,6 +9,9 @@
  *       - Drive Hàn: chép 1 bản vào thư mục "VN 제작" của game (đúng thư mục khổ).
  *         CHỈ ghi vào thư mục tên "VN 제작"/"VN제작"; không sửa / xoá / di chuyển gì khác bên Hàn.
  *     Từ chối → file chuyển vào _Nộp video (chờ duyệt)/_Rejected, kèm lý do.
+ *  Nộp lại cùng số + cùng khổ: bản chờ duyệt cũ tự chuyển "replaced"; khi duyệt, file cũ cùng số + khổ trong
+ *  thư mục đích (Drive VN, và thư mục khổ trong "VN 제작" bên Hàn) được bỏ vào thùng rác (khôi phục được 30 ngày)
+ *  rồi thay bằng bản mới.
  *
  * CÀI 1 LẦN:
  *  1. Dán toàn bộ file này vào Code.gs → Save.
@@ -115,6 +118,16 @@ function sizeFolder_(parent, w, h) {
   return f ? f.id : subfolder_(parent, { '16x9': '1.16x9', '9x16': '2.9x16', '1x1': '3.1x1' }[key]);
 }
 
+// File cùng creative (cùng số video9xxxx + cùng kích thước WxH) trong 1 thư mục → để thay bằng bản mới
+function sameCreative_(folder, name, exceptId) {
+  const n = (String(name).match(/^video(\d+)_/) || [])[1], sz = (String(name).match(/(\d{3,4}x\d{3,4})/) || [])[1];
+  if (!n || !sz) return children_(folder, false).filter(x => x.name === name && x.id !== exceptId);
+  return children_(folder, false).filter(x => x.id !== exceptId && (x.name === name ||
+    ((x.name.match(/^video(\d+)_/) || [])[1] === n && (x.name.match(/(\d{3,4}x\d{3,4})/) || [])[1] === sz)));
+}
+// Bỏ file cũ vào thùng rác (không xoá vĩnh viễn — khôi phục được trong 30 ngày)
+const trash_ = id => drv_('patch', '/files/' + id, { trashed: true });
+
 // ---------------------------------------------------------------- Drive VN
 function pendingId_() {
   const p = PropertiesService.getScriptProperties(), id = p.getProperty('PENDING_FOLDER_ID_VN');
@@ -148,9 +161,11 @@ function copyToKR_(fileId, name, krFolderId, w, h, game) {
     if (!w || !h) { log_(name, game, 'skip: unknown size'); return 'unknown size'; }
     const t = krSizeFolder_(krFolderId, w, h);
     if (t.err) { log_(name, game, 'skip: ' + t.err); return t.err; }
-    if (children_(t.id, false).some(x => x.name === name)) { log_(name, game, 'skip: already there', t.id); return 'exists'; }
+    // bản cũ cùng số + cùng khổ trong đúng thư mục khổ của "VN 제작" → bỏ vào thùng rác rồi chép bản mới
+    const old = sameCreative_(t.id, name);
+    old.forEach(x => trash_(x.id));
     const c = drv_('post', '/files/' + fileId + '/copy', { name: name, parents: [t.id] });
-    log_(name, game, 'copied', t.id);
+    log_(name, game, old.length ? 'replaced ' + old.map(x => x.name).join(', ') : 'copied', t.id);
     return 'ok:' + c.id;
   } catch (err) { const e = String(err.message || err).slice(0, 150); log_(name, game, 'error: ' + e); return e; }
 }
@@ -169,7 +184,7 @@ function doGet(e) {
     if (e && e.parameter && e.parameter.action === 'diag') {
       const info = JSON.parse(UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?access_token=' + ScriptApp.getOAuthToken(), { muteHttpExceptions: true }).getContentText() || '{}');
       const scopes = String(info.scope || '').split(' ');
-      return out_({ ok: true, version: 'submit_api 2026-12-03c', driveFull: scopes.indexOf('https://www.googleapis.com/auth/drive') >= 0, scopes: scopes });
+      return out_({ ok: true, version: 'submit_api 2026-12-03d', driveFull: scopes.indexOf('https://www.googleapis.com/auth/drive') >= 0, scopes: scopes });
     }
     return out_({ ok: true, rows: rows_().filter(r => r['Status'] !== 'uploading').map(pub_) });
   } catch (err) { return out_({ ok: false, error: String(err.message || err) }); }
@@ -236,6 +251,12 @@ function done_(b) {
   const f = drv_('get', '/files/' + encodeURIComponent(clean_(b.fileId, 80)) + '?fields=id,name,parents,size');
   if ((f.parents || []).indexOf(pendingId_()) < 0 || f.name.indexOf('[' + r['ID'] + ']') !== 0) throw new Error('file');
   set_(r.row, 'File ID', f.id); set_(r.row, 'Status', 'pending');
+  // Bản nộp lại (cùng game + số + khổ) → bản cũ đang chờ duyệt chuyển sang "replaced", file cũ vào _Rejected
+  rows_().filter(x => x['ID'] !== r['ID'] && x['Status'] === 'pending' && x['Game'] === r['Game'] && +x['Number'] === +r['Number'] &&
+    +x['Width'] === +r['Width'] && +x['Height'] === +r['Height']).forEach(x => {
+    try { if (x['File ID']) drv_('patch', '/files/' + x['File ID'] + '?addParents=' + subfolder_(pendingId_(), '_Rejected') + '&removeParents=' + pendingId_(), {}); } catch (e) {}
+    set_(x.row, 'Status', 'replaced'); set_(x.row, 'Note', 'thay bằng bản nộp mới ' + r['ID']); set_(x.row, 'Decided', new Date());
+  });
   return { ok: true };
 }
 function cancel_(b) {
@@ -260,7 +281,8 @@ function approveWork_(b, r) {
   const game = clean_(b.folderId, 80) || vnGameFolder_(r['Game']);
   const target = sizeFolder_(game, w, h);
   if (meta_(target).driveId !== meta_(VN_ROOT).driveId) throw new Error('VN folder is not on the VN Drive');
-  if (children_(target, false).some(x => x.name === name)) throw new Error('duplicate name');
+  const old = sameCreative_(target, name, r['File ID']);   // bản cũ cùng số + cùng khổ → thay bằng bản mới
+  old.forEach(x => trash_(x.id));
   const f = drv_('get', '/files/' + r['File ID'] + '?fields=parents');
   drv_('patch', '/files/' + r['File ID'] + '?addParents=' + target + '&removeParents=' + (f.parents || []).join(','), { name: name, description: '' });
   set_(r.row, 'Final name', name); set_(r.row, 'Folder ID', game);
