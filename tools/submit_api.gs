@@ -53,8 +53,19 @@ const orient_ = (w, h) => w > h ? '16x9' : h > w ? '9x16' : '1x1';
 const sizeKey_ = name => String(name).toLowerCase().replace(/:/g, 'x').replace(/^\s*\d+\s*\.\s*/, '').replace(/\s+/g, '');
 
 // ---------------------------------------------------------------- Sheet
+// Sheet ghi danh sách nộp / Sync log / Game map: Sheet đang gắn script; nếu script tạo riêng (không gắn Sheet)
+// thì tự tạo Sheet "Creative Tracker — Submissions" trong My Drive của anh 1 lần và nhớ ID (Script property SHEET_ID).
+function ss_() {
+  const active = SpreadsheetApp.getActiveSpreadsheet();
+  if (active) return active;
+  const p = PropertiesService.getScriptProperties(), id = p.getProperty('SHEET_ID');
+  if (id) return SpreadsheetApp.openById(id);
+  const ss = SpreadsheetApp.create('Creative Tracker — Submissions');
+  p.setProperty('SHEET_ID', ss.getId());
+  return ss;
+}
 function tab_(name, head) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = ss_();
   let sh = name ? ss.getSheetByName(name) : ss.getSheets()[0];
   if (!sh) sh = ss.insertSheet(name);
   if (sh.getLastRow() === 0) { sh.appendRow(head); sh.setFrozenRows(1); }
@@ -324,4 +335,5 @@ function showGameMap() {
   if (rows.length) sh.getRange(2, 1, rows.length, 4).setValues(rows);
   pendingId_();
 }
-function setup() { sheet_(); showGameMap(); }
+// Chạy hàm này (chọn "setup" ở ô chọn hàm cạnh nút Debug → Run). Xong sẽ in link Sheet ở Execution log.
+function setup() { sheet_(); showGameMap(); console.log('Mở Sheet → tab "Game map": ' + ss_().getUrl()); }
