@@ -55,14 +55,16 @@ const sizeKey_ = name => String(name).toLowerCase().replace(/:/g, 'x').replace(/
 // ---------------------------------------------------------------- Sheet
 // Sheet ghi danh sách nộp / Sync log / Game map: Sheet đang gắn script; nếu script tạo riêng (không gắn Sheet)
 // thì tự tạo Sheet "Creative Tracker — Submissions" trong My Drive của anh 1 lần và nhớ ID (Script property SHEET_ID).
+let SS_ = null;
 function ss_() {
-  const active = SpreadsheetApp.getActiveSpreadsheet();
-  if (active) return active;
+  if (SS_) return SS_;
+  // Sheet gắn script: thử đọc 1 lần; Google báo lỗi "Service Spreadsheets failed…" thì chuyển sang Sheet riêng
+  try { const a = SpreadsheetApp.getActiveSpreadsheet(); if (a) { a.getSheets(); return (SS_ = a); } } catch (e) { console.log('Sheet gắn script lỗi: ' + e.message + ' → dùng Sheet riêng'); }
   const p = PropertiesService.getScriptProperties(), id = p.getProperty('SHEET_ID');
-  if (id) return SpreadsheetApp.openById(id);
-  const ss = SpreadsheetApp.create('Creative Tracker — Submissions');
+  if (id) { try { return (SS_ = SpreadsheetApp.openById(id)); } catch (e) {} }
+  const ss = SpreadsheetApp.create('Creative Tracker — Submissions (log)');
   p.setProperty('SHEET_ID', ss.getId());
-  return ss;
+  return (SS_ = ss);
 }
 function tab_(name, head) {
   const ss = ss_();
