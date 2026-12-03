@@ -439,8 +439,10 @@
   .exc-open svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   .exc-open:hover{border-color:var(--ink-2);text-decoration:none}
   a.exc-open{text-decoration:none}
-  #exc-dlg{border:1px solid var(--line);border-radius:12px;padding:0;background:var(--panel);color:var(--ink);width:min(760px,96vw);max-height:92vh;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+  #exc-dlg{border:1px solid var(--line);border-radius:12px;padding:0;background:var(--panel);color:var(--ink);width:min(1180px,96vw);max-height:92vh;box-shadow:0 10px 40px rgba(0,0,0,.35)}
   #exc-dlg [hidden]{display:none!important}
+  #exc-dlg .sub-table input.nm{min-width:320px;font-size:11.5px}
+  #exc-dlg .sub-table input[data-f="folder"]{width:130px}
   #exc-dlg::backdrop{background:rgba(0,0,0,.55)}
   .exc-head{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);font-size:15px}
   .exc-body{padding:12px 16px 16px;display:grid;gap:12px}
@@ -781,14 +783,6 @@
       <h2 class="ov-h sub-h2" id="sub-mine-title"></h2>
       <div class="pm-scroll"><table class="sub-table" id="sub-mine"></table></div>
     </div>
-    <div class="tcard pm-card sub-card">
-      <h2 class="ov-h" id="sub-admin-title"></h2>
-      <div class="sub-body">
-        <div class="sub-row" id="sub-login"><div class="sv-ctl"><label for="sub-pw" id="sub-pw-l"></label><input type="password" id="sub-pw" autocomplete="current-password"></div><button type="button" class="sub-btn" id="sub-pw-go"></button><button type="button" class="sub-btn ghost" id="sub-pw-out" hidden></button><span class="sub-msg" id="sub-admin-msg" role="status"></span></div>
-        <div class="pm-scroll"><table class="sub-table" id="sub-admin"></table></div>
-        <div class="sub-actions" id="sub-admin-bulk" hidden><button type="button" class="sub-btn" id="sub-approve-all"></button></div>
-      </div>
-    </div>
   </div>
 
   <div id="view-perf" role="tabpanel" aria-labelledby="tab-perf" hidden>
@@ -944,6 +938,14 @@
           </form>
           <h3 class="exc-h" id="exc-list-h"></h3>
           <div class="pm-scroll"><table id="exc-list"></table></div>
+        </div>
+        <!-- Duyệt video nộp (tab Nộp video) — chỉ hiện sau khi mở khoá bằng mật khẩu admin -->
+        <div id="sub-admin-box" hidden>
+          <h3 class="exc-h" id="sub-admin-title"></h3>
+          <div class="exc-row" id="sub-login"><label for="sub-pw" id="sub-pw-l"></label><input type="password" id="sub-pw" autocomplete="current-password"><button type="button" class="num-btn primary" id="sub-pw-go"></button><button type="button" class="num-btn" id="sub-pw-out" hidden></button></div>
+          <p class="exc-msg" id="sub-admin-msg" role="status"></p>
+          <div class="pm-scroll"><table class="sub-table" id="sub-admin"></table></div>
+          <div class="sub-actions" id="sub-admin-bulk" hidden><button type="button" class="sub-btn" id="sub-approve-all"></button></div>
         </div>
         <p class="exc-msg" id="exc-msg" role="status"></p>
       </div>
@@ -2248,6 +2250,8 @@ document.getElementById("exc-open").addEventListener("click",()=>{
   document.getElementById("exc-editor").hidden=!EXC_PW;
   const f=document.getElementById("exc-add");
   if(!f.Week.value){ const m=new Date(); m.setDate(m.getDate()-((m.getDay()+6)%7)); f.Week.value=`${m.getFullYear()}-${String(m.getMonth()+1).padStart(2,"0")}-${String(m.getDate()).padStart(2,"0")}`; }
+  document.getElementById("sub-admin-box").hidden=!EXC_PW||!SUB_API;
+  if(EXC_PW&&SUB_API){ if(!SUB_PW) SUB_PW=EXC_PW; subAdminLoad(true); }
   excDlg.showModal();
   if(!EXC_PW) setTimeout(()=>document.getElementById("exc-pw").focus(),50);
 });
@@ -2259,6 +2263,8 @@ document.getElementById("exc-login").addEventListener("submit",async e=>{
     if(!r.ok){ EXC_PW=""; return excErr(r); }
     document.getElementById("exc-pw").value=""; document.getElementById("exc-login").hidden=true; document.getElementById("exc-editor").hidden=false;
     excMsg(""); excApply(r.rows);
+    // cùng mật khẩu admin → mở luôn khu duyệt video nộp
+    if(SUB_API){ document.getElementById("sub-admin-box").hidden=false; if(!SUB_PW) SUB_PW=EXC_PW; subAdminLoad(true); }
   }catch(err){ EXC_PW=""; excErr(); }
 });
 document.getElementById("exc-add").addEventListener("change",e=>{ if(e.target.name==="Creator") excForm(); });
@@ -2683,7 +2689,7 @@ const SUB_TXT={
   dupDrive:"số này đã có trên Drive", dupSub:"số này đã nộp", dupHere:"trùng số trong danh sách", noNum:"chưa có số",
   mine:n=>`Video đã nộp${n?` — ${n}`:""}`, mineCols:["Ngày nộp","Game","Số","Khổ","Tên file","Trạng thái","Ghi chú"], none:"Chưa có video nào.",
   st:{pending:"Chờ duyệt", approved:"Đã duyệt", rejected:"Từ chối", failed:"Lỗi tải lên"},
-  admin:"Duyệt video (admin)", pw:"Mật khẩu admin", login:"Mở", logout:"Đóng", wrongPw:"Sai mật khẩu.", locked:"Sai quá nhiều lần — thử lại sau 10 phút.",
+  admin:"Duyệt video nộp", pw:"Mật khẩu duyệt video (nếu khác mật khẩu nghỉ phép)", login:"Mở", logout:"Đóng", wrongPw:"Sai mật khẩu.", locked:"Sai quá nhiều lần — thử lại sau 10 phút.",
   adminCols:["Ngày nộp","Creator","Game","Số","Khổ · thời lượng","Tên file (sửa được)","Thư mục VN (ID)","+ Drive Hàn","Xem",""], krWarn:n=>`Đã duyệt, nhưng chưa chép được sang Drive Hàn: ${n}`,
   approve:"Duyệt", reject:"Từ chối", approveAll:n=>`Duyệt tất cả ${n} video`, view:"Xem ↗", rejectWhy:"Lý do từ chối (creator sẽ thấy):",
   noPending:"Không có video chờ duyệt.", done:"Đã xử lý.", other:"khác…"},
@@ -2698,7 +2704,7 @@ const SUB_TXT={
   dupDrive:"already on Drive", dupSub:"already submitted", dupHere:"duplicate in this list", noNum:"no number",
   mine:n=>`Submitted videos${n?` — ${n}`:""}`, mineCols:["Submitted","Game","No.","Size","File name","Status","Note"], none:"No videos yet.",
   st:{pending:"Waiting", approved:"Approved", rejected:"Rejected", failed:"Upload failed"},
-  admin:"Approve videos (admin)", pw:"Admin password", login:"Open", logout:"Close", wrongPw:"Wrong password.", locked:"Too many attempts — try again in 10 minutes.",
+  admin:"Approve submitted videos", pw:"Approval password (if different from the leave password)", login:"Open", logout:"Close", wrongPw:"Wrong password.", locked:"Too many attempts — try again in 10 minutes.",
   adminCols:["Submitted","Creator","Game","No.","Size · duration","File name (editable)","VN folder (ID)","+ Korea Drive","View",""], krWarn:n=>`Approved, but not copied to the Korea Drive: ${n}`,
   approve:"Approve", reject:"Reject", approveAll:n=>`Approve all ${n} videos`, view:"View ↗", rejectWhy:"Reason (the creator will see it):",
   noPending:"Nothing waiting for approval.", done:"Done.", other:"other…"},
@@ -2713,7 +2719,7 @@ const SUB_TXT={
   dupDrive:"드라이브에 이미 있음", dupSub:"이미 제출함", dupHere:"목록 내 번호 중복", noNum:"번호 없음",
   mine:n=>`제출한 영상${n?` — ${n}`:""}`, mineCols:["제출일","게임","번호","사이즈","파일명","상태","메모"], none:"아직 영상이 없습니다.",
   st:{pending:"승인 대기", approved:"승인됨", rejected:"반려", failed:"업로드 실패"},
-  admin:"영상 승인 (관리자)", pw:"관리자 비밀번호", login:"열기", logout:"닫기", wrongPw:"비밀번호가 틀렸습니다.", locked:"시도 횟수 초과 — 10분 후 다시 시도하세요.",
+  admin:"제출 영상 승인", pw:"승인 비밀번호 (휴가 비밀번호와 다를 경우)", login:"열기", logout:"닫기", wrongPw:"비밀번호가 틀렸습니다.", locked:"시도 횟수 초과 — 10분 후 다시 시도하세요.",
   adminCols:["제출일","크리에이터","게임","번호","사이즈 · 길이","파일명 (수정 가능)","VN 폴더 (ID)","+ 한국 드라이브","보기",""], krWarn:n=>`승인됨 — 한국 드라이브 복사 실패: ${n}`,
   approve:"승인", reject:"반려", approveAll:n=>`영상 ${n}개 모두 승인`, view:"보기 ↗", rejectWhy:"반려 사유 (크리에이터에게 표시):",
   noPending:"승인 대기 중인 영상이 없습니다.", done:"처리 완료.", other:"기타…"}};
@@ -2883,8 +2889,8 @@ function renderSubAdmin(){
   document.getElementById("sub-admin-title").textContent=L.admin;
   document.getElementById("sub-pw-l").textContent=L.pw;
   document.getElementById("sub-pw-go").textContent=L.login;
-  const out=document.getElementById("sub-pw-out"); out.textContent=L.logout; out.hidden=!SUB_ADMIN;
-  document.getElementById("sub-pw").parentElement.style.display=SUB_ADMIN?"none":""; document.getElementById("sub-pw-go").hidden=!!SUB_ADMIN;
+  const out=document.getElementById("sub-pw-out"); out.textContent=L.logout; out.hidden=true;
+  document.getElementById("sub-login").hidden=!!SUB_ADMIN;
   const t=document.getElementById("sub-admin"), bulk=document.getElementById("sub-admin-bulk");
   if(!SUB_ADMIN){ t.innerHTML=""; bulk.hidden=true; return; }
   const pend=SUB_ADMIN.filter(r=>r.status==="pending");
