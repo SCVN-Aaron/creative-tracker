@@ -2685,6 +2685,11 @@ const SUB_TXT={
   cols:["Creative","File gốc","Khổ","Thời lượng","Số creative","Tên mới",""], miss:s=>`thiếu khổ ${s}`, oddSize:"khổ không chuẩn (chuẩn: 1920x1080 / 1080x1080 / 1080x1920)", dupSize:"có 2 file cùng khổ", reading:"đang đọc…", unreadable:"không đọc được video",
   send:n=>`Gửi duyệt ${n} video`, clear:"Xoá danh sách", sending:(i,n)=>`Đang tải ${i}/${n}…`, sent:n=>`Đã gửi ${n} video — chờ admin duyệt.`,
   err:e=>/failed to fetch|networkerror|load failed/i.test(e)?"Không kết nối được máy chủ nộp video. Admin kiểm tra Apps Script: Deploy → Manage deployments → Who has access = Anyone.":`Lỗi: ${e}`, noApi:"Chưa kết nối máy chủ nộp video (SUB_API) — admin cần cài tools/submit_api.gs.",
+  stepErr:(s,e)=>({1:"Bước 1 — xin link tải lên từ máy chủ: ",2:"Bước 2 — tải file lên Drive: ",3:"Bước 3 — xác nhận với máy chủ: "})[s]+(
+    /failed to fetch|networkerror|load failed/i.test(e)?"không kết nối được máy chủ (Apps Script chưa để quyền Anyone?)":
+    e==="origin"?"trang này không được phép nộp — mở tool từ link GitHub (scvn-aaron.github.io)":
+    e==="network"?"trình duyệt bị chặn khi gửi file lên Google Drive (mạng / tiện ích chặn / CORS)":
+    /^upload 4/.test(e)?"Google Drive từ chối ("+e+")":e==="size"?"file quá lớn (tối đa 2 GB)":e==="busy"?"máy chủ đang quá tải, thử lại sau 1 giờ":e),
   dupDrive:"số này đã có trên Drive", dupSub:"số này đã nộp", dupHere:"trùng số trong danh sách", noNum:"chưa có số",
   mine:n=>`Video đã nộp${n?` — ${n}`:""}`, mineCols:["Ngày nộp","Game","Số","Khổ","Tên file","Trạng thái","Ghi chú"], none:"Chưa có video nào.",
   st:{pending:"Chờ duyệt", approved:"Đã duyệt", rejected:"Từ chối", failed:"Lỗi tải lên"},
@@ -2700,6 +2705,11 @@ const SUB_TXT={
   cols:["Creative","Original file","Size","Duration","Creative no.","New name",""], miss:s=>`missing ${s}`, oddSize:"non-standard size (standard: 1920x1080 / 1080x1080 / 1080x1920)", dupSize:"two files with the same size", reading:"reading…", unreadable:"can't read this video",
   send:n=>`Submit ${n} video${n>1?"s":""} for approval`, clear:"Clear list", sending:(i,n)=>`Uploading ${i}/${n}…`, sent:n=>`Sent ${n} video${n>1?"s":""} — waiting for approval.`,
   err:e=>/failed to fetch|networkerror|load failed/i.test(e)?"Can't reach the submit server. Admin: check Apps Script → Deploy → Manage deployments → Who has access = Anyone.":`Error: ${e}`, noApi:"The submit server isn't connected yet (SUB_API) — the admin needs to set up tools/submit_api.gs.",
+  stepErr:(s,e)=>({1:"Step 1 — getting an upload link from the server: ",2:"Step 2 — uploading to Drive: ",3:"Step 3 — confirming with the server: "})[s]+(
+    /failed to fetch|networkerror|load failed/i.test(e)?"can't reach the server (is the Apps Script deployed for Anyone?)":
+    e==="origin"?"submitting isn't allowed from this page — open the tool from the GitHub link (scvn-aaron.github.io)":
+    e==="network"?"the browser was blocked sending the file to Google Drive (network / blocker extension / CORS)":
+    /^upload 4/.test(e)?"Google Drive refused ("+e+")":e==="size"?"file too large (max 2 GB)":e==="busy"?"server busy, try again in an hour":e),
   dupDrive:"already on Drive", dupSub:"already submitted", dupHere:"duplicate in this list", noNum:"no number",
   mine:n=>`Submitted videos${n?` — ${n}`:""}`, mineCols:["Submitted","Game","No.","Size","File name","Status","Note"], none:"No videos yet.",
   st:{pending:"Waiting", approved:"Approved", rejected:"Rejected", failed:"Upload failed"},
@@ -2715,6 +2725,11 @@ const SUB_TXT={
   cols:["크리에이티브","원본 파일","사이즈","길이","크리에이티브 번호","새 이름",""], miss:s=>`${s} 없음`, oddSize:"비표준 사이즈 (표준: 1920x1080 / 1080x1080 / 1080x1920)", dupSize:"같은 사이즈 파일 2개", reading:"읽는 중…", unreadable:"영상을 읽을 수 없음",
   send:n=>`영상 ${n}개 승인 요청`, clear:"목록 지우기", sending:(i,n)=>`업로드 중 ${i}/${n}…`, sent:n=>`영상 ${n}개 제출 — 승인 대기 중.`,
   err:e=>/failed to fetch|networkerror|load failed/i.test(e)?"제출 서버에 연결할 수 없습니다. 관리자: Apps Script → 배포 → 배포 관리 → 액세스 권한 = 모든 사용자 확인.":`오류: ${e}`, noApi:"제출 서버가 아직 연결되지 않았습니다 (SUB_API) — 관리자가 tools/submit_api.gs 를 설정해야 합니다.",
+  stepErr:(s,e)=>({1:"1단계 — 서버에서 업로드 링크 받기: ",2:"2단계 — 드라이브 업로드: ",3:"3단계 — 서버 확인: "})[s]+(
+    /failed to fetch|networkerror|load failed/i.test(e)?"서버에 연결할 수 없음 (Apps Script 액세스 권한이 '모든 사용자'인지 확인)":
+    e==="origin"?"이 페이지에서는 제출할 수 없음 — GitHub 링크(scvn-aaron.github.io)로 여세요":
+    e==="network"?"브라우저가 구글 드라이브 전송을 차단함 (네트워크 / 차단 확장 프로그램 / CORS)":
+    /^upload 4/.test(e)?"구글 드라이브가 거부함 ("+e+")":e==="size"?"파일이 너무 큼 (최대 2GB)":e==="busy"?"서버 과부하, 1시간 후 다시 시도":e),
   dupDrive:"드라이브에 이미 있음", dupSub:"이미 제출함", dupHere:"목록 내 번호 중복", noNum:"번호 없음",
   mine:n=>`제출한 영상${n?` — ${n}`:""}`, mineCols:["제출일","게임","번호","사이즈","파일명","상태","메모"], none:"아직 영상이 없습니다.",
   st:{pending:"승인 대기", approved:"승인됨", rejected:"반려", failed:"업로드 실패"},
@@ -2947,15 +2962,15 @@ async function subSend(){
   const row=subDriveRow(SUB_GAME), task=(subTasks(SUB_CREATOR,SUB_GAME).find(t=>t.period+"|"+t.creative===SUB_TASK)||{});
   for(let i=0;i<list.length;i++){
     const f=list[i]; msg.textContent=L.sending(i+1,list.length); f.st="up"; f.pct=0; renderSub();
-    let id="";
+    let id="", step=1;
     try{
       const j=await subPost({action:"init", origin:location.origin, creator:SUB_CREATOR, game:SUB_GAME, task:task.it?`${task.period} · ${task.it}`:"",
         number:f.num, lang:document.getElementById("sub-lang").value, w:f.w, h:f.h, dur:Math.round(f.dur), orig:f.file.name,
         bytes:f.file.size, mime:f.file.type||"video/mp4", name:subName(f), folderId:row?row["Videos folder"]||"":""});
-      id=j.id;
+      id=j.id; step=2;
       const fileId=await subUpload(j.url,f.file,p=>{ f.pct=p; const b=document.querySelector(`#sub-files tr:nth-child(${SUB_FILES.indexOf(f)+1}) .sub-bar i`); if(b) b.style.width=Math.round(p*100)+"%"; });
-      await subPost({action:"done", id, fileId}); f.st="ok"; ok++;
-    }catch(e){ f.st="err"; f.err=e.message; if(id) subPost({action:"cancel", id}).catch(()=>{}); }
+      step=3; await subPost({action:"done", id, fileId}); f.st="ok"; ok++;
+    }catch(e){ f.st="err"; f.err=L.stepErr(step,e.message); if(id) subPost({action:"cancel", id}).catch(()=>{}); }
     renderSub();
   }
   SUB_BUSY=false; msg.textContent=ok?L.sent(ok):L.err(list.find(f=>f.err)?.err||""); await subLoad();
