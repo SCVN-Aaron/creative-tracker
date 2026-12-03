@@ -12,13 +12,12 @@
  * Cài 1 lần:
  *  1. Tạo Google Sheet mới tên "Creative Tracker — Submissions" (để trống) → Extensions → Apps Script
  *     → xoá code mẫu, dán toàn bộ file này → Save.
- *  2. Trên Drive, trong shared drive chứa các thư mục game, tạo thư mục "_Nộp video (chờ duyệt)".
- *     Mở thư mục, copy ID trên thanh địa chỉ (phần sau /folders/).
- *     (Thư mục chờ duyệt nên nằm trong CÙNG shared drive với các thư mục game để chuyển file được.)
+ *  2. Thư mục chờ duyệt "_Nộp video (chờ duyệt)" đã tạo sẵn (cùng shared drive với các thư mục game),
+ *     ID ghi trong DEFAULTS bên dưới — không cần làm gì.
  *  3. Project Settings (bánh răng) → Script properties → Add script property:
- *       ADMIN_PASSWORD   = mật khẩu admin anh chọn
- *       PENDING_FOLDER_ID = ID thư mục ở bước 2
- *       ALLOWED_ORIGINS  = https://scvn-aaron.github.io   (trang dashboard; nhiều trang thì cách nhau dấu phẩy)
+ *       ADMIN_PASSWORD   = mật khẩu admin anh chọn   (bắt buộc)
+ *     Thư mục chờ duyệt và trang dashboard đã ghi sẵn trong DEFAULTS bên dưới; chỉ cần thêm
+ *     PENDING_FOLDER_ID / ALLOWED_ORIGINS vào Script properties nếu muốn đổi.
  *  4. Deploy → New deployment → Web app · Execute as: Me · Who has access: Anyone → Deploy → cho phép quyền.
  *  5. Copy "Web app URL" (…/exec) gửi Claude để gắn vào dashboard (hằng SUB_API trong index.html).
  *  Sửa code sau này: Deploy → Manage deployments → Edit → Version: New version → Deploy (giữ nguyên URL).
@@ -33,7 +32,12 @@ const MAX_PER_HOUR = 300;                    // chặn spam: tối đa số file
 const MAX_FAILS = 8, FAIL_WINDOW = 600;      // sai mật khẩu quá 8 lần / 10 phút thì khoá tạm
 const DRIVE = 'https://www.googleapis.com/drive/v3';
 
-function prop_(k) { return PropertiesService.getScriptProperties().getProperty(k) || ''; }
+// Giá trị mặc định khi chưa nhập trong Script properties (mật khẩu thì bắt buộc nhập, không để ở đây)
+const DEFAULTS = {
+  PENDING_FOLDER_ID: '1ZLMU0ul4L1AHqAarlC2v5sFWayvgZaQQ',   // "_Nộp video (chờ duyệt)" trong shared drive của các thư mục game
+  ALLOWED_ORIGINS: 'https://scvn-aaron.github.io'
+};
+function prop_(k) { return PropertiesService.getScriptProperties().getProperty(k) || DEFAULTS[k] || ''; }
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 
 function sheet_() {
