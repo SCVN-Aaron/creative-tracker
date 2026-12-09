@@ -653,13 +653,45 @@
   .sub-st.approved{color:#2f855a;border-color:#2f855a}
   .sub-st.rejected{color:#c53030;border-color:#c53030}
   /* ---- Lịch phân bổ VN */
-  .vns-table{border-collapse:collapse;font-size:12.5px;width:100%}
-  .vns-table th,.vns-table td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
-  .vns-table th{color:var(--ink-2);font-weight:600}
-  .vns-table td.now,.vns-table th.now{background:var(--accent-bg)}
-  .vns-table tr.vns-other td{color:var(--ink-2)}
-  .vns-table tr.grand td{font-weight:700;border-top:2px solid var(--line)}
-  .vns-table input,.vns-table select{font:inherit;font-size:12.5px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:3px 6px}
+  .vns-cycle{font-size:12.5px;font-weight:500;color:var(--ink-2)}
+  .vns-tabs{display:flex;gap:4px;flex-wrap:wrap;background:color-mix(in srgb,var(--line) 60%,transparent);padding:4px;border-radius:12px;margin:4px 18px 8px;width:fit-content;max-width:calc(100% - 36px)}
+  .vns-tabs button{font:inherit;font-size:13px;border:0;background:transparent;color:var(--ink-2);padding:6px 12px;border-radius:9px;cursor:pointer}
+  .vns-tabs button[aria-selected=true]{background:var(--panel);color:var(--ink);font-weight:650;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .vns-sub{padding:0 18px;margin:0 0 8px}
+  .vns-wrap{padding:0 18px 6px}
+  .vns-grid{display:grid;gap:4px;min-width:700px}
+  .vns-grid .hd{font-size:12.5px;font-weight:650;padding:6px 8px;border-radius:8px;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+  .vns-grid .hd small{color:var(--ink-2);font-weight:500}
+  .vns-grid .hd.now{background:var(--accent-bg)}
+  .vns-grid .hd em{font-style:normal;font-size:11px;color:var(--accent,#3b6fd8);font-weight:600}
+  .vns-grid .grp{grid-column:1/-1;font-size:12px;color:var(--ink-2);font-weight:650;margin-top:10px;display:flex;align-items:center;gap:8px}
+  .vns-grid .nm{font-weight:650;padding:7px 4px;font-size:13px}
+  .vns-grid .nm.edit{display:flex;flex-direction:column;gap:3px;padding:3px 0}
+  .vns-grid .cell{border-radius:8px;padding:7px 9px;font-size:12.5px;background:color-mix(in srgb,var(--c) 14%,var(--panel));border:1px solid color-mix(in srgb,var(--c) 30%,transparent);border-left:4px solid var(--c);min-height:34px}
+  .vns-grid .cell.off{background:transparent;color:var(--ink-2);border:1px dashed var(--line)}
+  .vns-grid .cell.now{box-shadow:0 0 0 2px color-mix(in srgb,var(--accent,#3b6fd8) 55%,transparent)}
+  .vns-grid .cell .note{display:block;color:var(--ink-2);font-size:11.5px;margin-top:2px}
+  .vns-grid .cell.pl{background:transparent;border:1px solid var(--line);display:flex;flex-wrap:wrap;gap:4px}
+  .vns-grid .chip{font-size:11.5px;padding:2px 7px;border-radius:999px;background:color-mix(in srgb,var(--c) 16%,var(--panel));border:1px solid color-mix(in srgb,var(--c) 35%,transparent)}
+  .vns-grid .tot{font-weight:700;padding:7px 9px;font-size:13px;border-top:2px solid var(--line)}
+  .vns-grid .nm.tot{padding-left:4px}
+  .vns-grid input,.vns-grid select{font:inherit;font-size:12.5px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 6px;width:100%;box-sizing:border-box}
+  .vns-grid .cell.edit{padding:4px;display:flex;flex-direction:column;gap:3px}
+  .vns-grid .cell.edit input.note{font-size:11.5px;color:var(--ink-2);border-style:dashed}
+  .vns-mini{font:inherit;font-size:11.5px;border:1px solid var(--line);background:var(--panel);color:var(--ink-2);border-radius:6px;padding:2px 8px;cursor:pointer}
+  .vns-mini.del{margin-top:6px;color:#c0392b}
+  .vns-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+  .vcard{border:1px solid var(--line);border-top:3px solid var(--c);border-radius:10px;padding:10px 12px;background:var(--panel)}
+  .vcard .ct{font-weight:700;font-size:14.5px;display:flex;align-items:center;gap:6px;margin-bottom:6px}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none;display:inline-block;margin-right:6px}
+  .vcard .ct .dot{margin-right:0}
+  .vcard .pr{display:flex;gap:8px;font-size:12.5px;padding:2px 0}
+  .vcard .pr i{font-style:normal;color:var(--ink-2);min-width:70px}
+  .vcard .cn{margin-top:8px;padding-top:6px;border-top:1px dashed var(--line);color:var(--ink-2);font-size:12.5px}
+  .vns-cnt{border-collapse:collapse;font-size:13px;min-width:320px}
+  .vns-cnt th,.vns-cnt td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left}
+  .vns-cnt .num{text-align:right}
+  .vns-cnt tr.grand td{font-weight:700;border-top:2px solid var(--line)}
 </style>
 
 <div class="wrap">
@@ -738,12 +770,13 @@
   </div>
 
   <div class="tcard pm-card" id="vns-card" hidden>
-    <div class="cs-head"><h2 class="ov-h" id="vns-title"></h2>
-      <button type="button" class="num-btn" id="vns-edit"></button><button type="button" class="num-btn" id="vns-addrow" hidden></button><button type="button" class="num-btn" id="vns-addwk" hidden></button><button type="button" class="num-btn" id="vns-cancel" hidden></button><button type="button" class="num-btn primary" id="vns-save" hidden></button>
+    <div class="cs-head"><h2 class="ov-h"><span id="vns-title"></span> <small class="vns-cycle" id="vns-cycle"></small></h2>
+      <button type="button" class="num-btn" id="vns-edit"></button><button type="button" class="num-btn" id="vns-cancel" hidden></button><button type="button" class="num-btn primary" id="vns-save" hidden></button>
     </div>
-    <div class="ov-scroll"><table id="vns-table" class="vns-table"></table></div>
-    <p class="pm-note" id="vns-games" style="padding:0 18px;margin:8px 0 0"></p>
-    <p class="pm-note" id="vns-note" style="padding:0 18px 4px;margin:6px 0 0"></p>
+    <div class="vns-tabs" role="tablist" id="vns-tabs"></div>
+    <p class="pm-note vns-sub" id="vns-sub"></p>
+    <div class="ov-scroll vns-wrap" id="vns-view"></div>
+    <datalist id="vns-gamelist"></datalist>
     <p class="pm-note src-line" id="vns-src"></p>
     <p class="exc-msg" id="vns-msg" role="status" style="padding:0 18px 10px"></p>
   </div>
@@ -3159,22 +3192,39 @@ setInterval(()=>{ if(VIEW==="sub"&&!SUB_BUSY&&document.visibilityState==="visibl
 // Nguồn: trang "Tài nguyên Creative · Việt Nam". Từ chu kỳ này PM KHÔNG còn làm chung với creator (PM làm playable).
 // Chỉ tiêu: creator 12 video/tuần, AI creator 10, ETC (Miko) 12. YouTube / Hypereels / Social / Hình ảnh / CRM không tính
 // vào số video game. Admin sửa lịch ngay trên tool (lưu qua Apps Script SUB_API); không đọc được thì dùng data/vn_schedule.json.
-let VNS=null, VNS_LIVE=null, VNS_EDIT=null;
+// Giao diện theo trang của team Hàn: tab Lịch video / Phụ trách theo game / Lịch playable / Số lượng theo game, ô màu theo game.
+let VNS=null, VNS_LIVE=null, VNS_EDIT=null, VNS_TAB="vid";
 const VNS_COUNTED=["creator","ai","etc"];
+const VNS_ROLE_ORDER=["creator","etc","ai","youtube","hypereels","social","image","crm"];
 const VNS_ZERO=/phản hồi|feedback|피드백|nghỉ|^\s*[-—–]?\s*$/i;
+// màu game giống trang team Hàn; game khác tự sinh màu theo tên
+const VNS_COLORS={"Bulldozer Master":"#E2A94F","XP Hero":"#6F93E3","Snake Clash":"#5FB48B","Pizza Ready":"#E58467","Dinosaur Universe":"#9C89DD","Themepark Manager":"#4DB2BE","Arrow Fever":"#7FA6D9","Shark Universe":"#5E9BB5","Rush Attack":"#D98B6A","Paper Delivery Boy":"#C7A06A","Lumber Chopper":"#8DAE6B","My Fish Shop":"#6FB0C9","Fantasy X Hunter":"#D981AC","Spinminer":"#BF9B57","Captain of Space":"#7C86C9","Dragon Burst":"#C96F6F","ETC":"#A8ADB4","Prison Life":"#C9B07F"};
+function vnsColor(g){
+  const k=Object.keys(VNS_COLORS).find(x=>gameKey(x)===gameKey(g)); if(k) return VNS_COLORS[k];
+  let h=0; for(const ch of String(g)) h=(h*31+ch.charCodeAt(0))%360; return `hsl(${h} 45% 58%)`;
+}
 const VNS_TXT={
- vi:{title:"Lịch phân bổ Việt Nam · chu kỳ 4 tuần", note:"Từ chu kỳ này PM không còn làm chung với creator (PM làm playable). Creator 12 video/tuần, AI creator 10, ETC 12. YouTube, Hypereels, social, hình ảnh, CRM không tính vào số video game.",
-  name:"Người", role:"Vai trò", wk:d=>`Tuần ${d}`, total:"Tổng video game", byGame:"Số video theo game (cả chu kỳ)", edit:"✎ Sửa lịch", save:"Lưu", cancel:"Huỷ", addRow:"+ Thêm người", addWeek:"+ Thêm tuần", del:"Xoá",
-  pw:"Mật khẩu admin:", saved:"Đã lưu — tool dùng lịch mới ngay.", saving:"Đang lưu…", err:e=>`Lỗi: ${e}`, src:l=>l?"Nguồn: lịch đã sửa trên tool":"Nguồn: bản lưu data/vn_schedule.json", perWk:q=>`${q}/tuần`, zero:"không tính",
-  roles:{creator:"Creator",ai:"AI creator",etc:"ETC",youtube:"YouTube",hypereels:"Hypereels",social:"Social marketing",image:"Hình ảnh",crm:"CRM"}, playable:"Playable (PM · 3/tuần)"},
- en:{title:"Vietnam allocation · 4-week cycle", note:"From this cycle PMs no longer pair with creators (PMs make playables). Creators 12 videos/week, AI creators 10, ETC 12. YouTube, Hypereels, social, images and CRM don't count toward game videos.",
-  name:"Person", role:"Role", wk:d=>`Week ${d}`, total:"Game videos", byGame:"Videos per game (whole cycle)", edit:"✎ Edit schedule", save:"Save", cancel:"Cancel", addRow:"+ Add person", addWeek:"+ Add week", del:"Remove",
-  pw:"Admin password:", saved:"Saved — the tool uses the new schedule now.", saving:"Saving…", err:e=>`Error: ${e}`, src:l=>l?"Source: schedule edited on the tool":"Source: saved copy data/vn_schedule.json", perWk:q=>`${q}/week`, zero:"not counted",
-  roles:{creator:"Creator",ai:"AI creator",etc:"ETC",youtube:"YouTube",hypereels:"Hypereels",social:"Social marketing",image:"Images",crm:"CRM"}, playable:"Playables (PM · 3/week)"},
- ko:{title:"베트남 리소스 배정 · 4주 사이클", note:"이번 사이클부터 PM은 크리에이터와 함께 작업하지 않습니다 (PM은 플레이어블 담당). 크리에이터 주 12개, AI 크리에이터 10개, ETC 12개. 유튜브·하입릴스·소셜·이미지·CRM은 게임 영상 수에 넣지 않습니다.",
-  name:"담당자", role:"역할", wk:d=>`${d} 주`, total:"게임 영상 수", byGame:"타이틀별 수량 (사이클 전체)", edit:"✎ 일정 수정", save:"저장", cancel:"취소", addRow:"+ 사람 추가", addWeek:"+ 주 추가", del:"삭제",
-  pw:"관리자 비밀번호:", saved:"저장됨 — 새 일정이 바로 적용됩니다.", saving:"저장 중…", err:e=>`오류: ${e}`, src:l=>l?"출처: 툴에서 수정한 일정":"출처: 저장본 data/vn_schedule.json", perWk:q=>`주 ${q}개`, zero:"미포함",
-  roles:{creator:"크리에이터",ai:"AI 크리에이터",etc:"ETC",youtube:"유튜브",hypereels:"하입릴스",social:"소셜 마케팅",image:"이미지",crm:"CRM"}, playable:"플레이어블 (PM · 주 3개)"}};
+ vi:{title:"Tài nguyên Creative · Việt Nam", cycle:(a,b)=>`chu kỳ 4 tuần · ${a} – ${b}`,
+  tabs:{vid:"Lịch video",own:"Phụ trách theo game",pl:"Lịch playable",cnt:"Số lượng theo game"},
+  sub:{vid:"Mỗi người làm một game mỗi tuần. YouTube, Hypereels, social marketing, hình ảnh và CRM không tính vào số video game. Từ chu kỳ này PM không làm chung với creator.",
+       own:"Người phụ trách từng game trong chu kỳ. Con số là tổng video của chu kỳ.", pl:"Mỗi PM làm 3 playable mỗi tuần, theo game được giao tuần đó.", cnt:"Tổng video game trong chu kỳ, theo lịch."},
+  wkN:n=>`Tuần ${n}`, now:"tuần này", total:"Tổng video game", edit:"✎ Sửa lịch", save:"Lưu", cancel:"Huỷ", addRow:"+ thêm người", addWeek:"+ tuần", del:"Xoá người này", note:"ghi chú",
+  pw:"Mật khẩu admin:", saved:"Đã lưu — tool dùng lịch mới ngay.", saving:"Đang lưu…", err:e=>`Lỗi: ${e}`, src:l=>l?"lịch đã sửa trên tool":"bản lưu data/vn_schedule.json", perWk:q=>`${q} video/tuần`, zero:"không tính vào số video game",
+  roles:{creator:"Creator",ai:"AI Creator",etc:"ETC",youtube:"YouTube",hypereels:"Hypereels",social:"Social marketing",image:"Hình ảnh",crm:"CRM"}, video:"Video", game:"Game", pm:"PM"},
+ en:{title:"Creative resources · Vietnam", cycle:(a,b)=>`4-week cycle · ${a} – ${b}`,
+  tabs:{vid:"Video schedule",own:"Owners by game",pl:"Playable schedule",cnt:"Videos by game"},
+  sub:{vid:"One game per person per week. YouTube, Hypereels, social marketing, images and CRM don't count toward game videos. From this cycle PMs don't pair with creators.",
+       own:"Who owns each game this cycle. The number is the cycle's video total.", pl:"Each PM makes 3 playables a week for the games assigned that week.", cnt:"Game videos in the cycle, from the schedule."},
+  wkN:n=>`Week ${n}`, now:"this week", total:"Game videos", edit:"✎ Edit schedule", save:"Save", cancel:"Cancel", addRow:"+ add person", addWeek:"+ week", del:"Remove this person", note:"note",
+  pw:"Admin password:", saved:"Saved — the tool uses the new schedule now.", saving:"Saving…", err:e=>`Error: ${e}`, src:l=>l?"schedule edited on the tool":"saved copy data/vn_schedule.json", perWk:q=>`${q} videos/week`, zero:"not counted toward game videos",
+  roles:{creator:"Creator",ai:"AI Creator",etc:"ETC",youtube:"YouTube",hypereels:"Hypereels",social:"Social marketing",image:"Images",crm:"CRM"}, video:"Videos", game:"Game", pm:"PM"},
+ ko:{title:"크리에이티브 리소스 · 베트남", cycle:(a,b)=>`4주 사이클 · ${a} – ${b}`,
+  tabs:{vid:"영상 스케줄",own:"게임별 담당",pl:"플레이어블 스케줄",cnt:"타이틀별 수량"},
+  sub:{vid:"한 사람이 한 주에 한 타이틀. 유튜브·하입릴스·소셜 마케팅·이미지·CRM은 게임 영상 수에 넣지 않는다. 이번 사이클부터 PM은 크리에이터와 함께 작업하지 않는다.",
+       own:"사이클 동안 각 타이틀 담당자. 숫자는 사이클 영상 수.", pl:"PM 한 명이 주 3개씩, 그 주에 배정된 타이틀로 만든다.", cnt:"스케줄 기준 사이클 게임 영상 수."},
+  wkN:n=>`${n}주차`, now:"이번 주", total:"게임 영상 수", edit:"✎ 일정 수정", save:"저장", cancel:"취소", addRow:"+ 추가", addWeek:"+ 주", del:"삭제", note:"메모",
+  pw:"관리자 비밀번호:", saved:"저장됨 — 새 일정이 바로 적용됩니다.", saving:"저장 중…", err:e=>`오류: ${e}`, src:l=>l?"툴에서 수정한 일정":"저장본 data/vn_schedule.json", perWk:q=>`주 ${q}개`, zero:"게임 영상 수에 안 셈",
+  roles:{creator:"크리에이터",ai:"AI 크리에이터",etc:"ETC",youtube:"유튜브",hypereels:"하입릴스",social:"소셜 마케팅",image:"이미지",crm:"CRM"}, video:"영상", game:"게임", pm:"PM"}};
 const VT=()=>VNS_TXT[LANG]||VNS_TXT.en;
 const vnsMon=d=>{ const x=new Date(d); x.setHours(0,0,0,0); x.setDate(x.getDate()-((x.getDay()+6)%7)); return x; };
 const vnsWeeks=()=>VNS?VNS.weeks.map(w=>new Date(w+"T00:00:00")):[];
@@ -3210,68 +3260,110 @@ async function loadVNS(){
   if(!d){ try{ const r=await fetch("data/vn_schedule.json",{cache:"no-store"}); if(r.ok){ d=await r.json(); VNS_LIVE=false; } }catch(e){} }
   if(d&&d.weeks&&d.rows){ VNS=d; applyVNS(); if(typeof repaint==="function") repaint(); }
 }
+const vnsFmt=d=>`${d.getMonth()+1}/${d.getDate()}`;
+// số video mỗi game trong chu kỳ + người phụ trách (theo vai trò)
+function vnsByGame(D){
+  const g={};
+  D.rows.forEach(r=>{ if(!VNS_COUNTED.includes(r.role)) return;
+    r.cells.forEach(c=>{ c=(c||"").trim(); if(VNS_ZERO.test(c)) return; const k=r.role==="etc"?"ETC":c;
+      const x=g[k]=g[k]||{n:0,cr:new Set(),ai:new Set()}; x.n+=+D.quota[r.role]||0; (r.role==="ai"?x.ai:x.cr).add(r.name); }); });
+  return Object.entries(g).sort((a,b)=>b[1].n-a[1].n||a[0].localeCompare(b[0]));
+}
 function renderVNS(){
   const card=document.getElementById("vns-card"); if(!card) return;
   if(!VNS){ card.hidden=true; return; }
   card.hidden=false;
-  const L=VT(), E=VNS_EDIT, D=E||VNS, ws=D.weeks.map(w=>new Date(w+"T00:00:00"));
-  const fmt=d=>String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0");
-  const now=vnsMon(new Date()).getTime();
-  document.getElementById("vns-title").textContent=L.title+(ws.length?` (${fmt(ws[0])} – ${fmt(new Date(ws[ws.length-1].getTime()+6*864e5))})`:"");
-  document.getElementById("vns-note").textContent=L.note;
+  const L=VT(), E=VNS_EDIT, D=E||VNS, ws=D.weeks.map(w=>new Date(w+"T00:00:00")), now=vnsMon(new Date()).getTime();
+  const end=ws.length?new Date(ws[ws.length-1].getTime()+6*864e5):null;
+  document.getElementById("vns-title").textContent=L.title;
+  document.getElementById("vns-cycle").textContent=ws.length?L.cycle(vnsFmt(ws[0]),vnsFmt(end)):"";
   document.getElementById("vns-src").textContent=L.src(VNS_LIVE);
-  const roleOpts=r=>Object.keys(L.roles).map(k=>`<option value="${k}"${k===r?" selected":""}>${escH(L.roles[k])}</option>`).join("");
-  let h=`<thead><tr><th class="sticky">${escH(L.name)}</th><th>${escH(L.role)}</th>${ws.map(d=>`<th class="${d.getTime()===now?"now":""}">${escH(L.wk(fmt(d)))}</th>`).join("")}${E?"<th></th>":""}</tr></thead><tbody>`;
-  D.rows.forEach((r,ri)=>{
-    const q=VNS_COUNTED.includes(r.role)?L.perWk(D.quota[r.role]):L.zero;
-    h+=`<tr class="${VNS_COUNTED.includes(r.role)?"":"vns-other"}">`+(E
-      ?`<td class="sticky"><input data-vn="name" data-r="${ri}" value="${escH(r.name)}" size="8"></td><td><select data-vn="role" data-r="${ri}">${roleOpts(r.role)}</select></td>`+ws.map((_,wi)=>`<td><input data-vn="cell" data-r="${ri}" data-w="${wi}" value="${escH(r.cells[wi]||"")}" size="14"></td>`).join("")+`<td><button type="button" class="num-btn" data-vn="del" data-r="${ri}">${escH(L.del)}</button></td>`
-      :`<td class="sticky"><b>${escH(r.name)}</b></td><td class="dim">${escH(L.roles[r.role]||r.role)} · ${escH(q)}</td>`+ws.map((d,wi)=>{ const g=r.cells[wi]||"", n=(r.notes||[])[wi]||"";
-        return `<td class="${d.getTime()===now?"now":""}${VNS_ZERO.test(g)?" dim":""}">${escH(g)}${n?`<div class="dim" style="font-size:11px">${escH(n)}</div>`:""}</td>`; }).join(""))+`</tr>`;
-  });
-  // tổng video game mỗi tuần
-  const wkTot=ws.map((_,wi)=>D.rows.reduce((s,r)=>s+(VNS_COUNTED.includes(r.role)&&!VNS_ZERO.test(r.cells[wi]||"")?(+D.quota[r.role]||0):0),0));
-  h+=`<tr class="grand"><td class="sticky">${escH(L.total)}</td><td></td>${wkTot.map(v=>`<td>${v}</td>`).join("")}${E?"<td></td>":""}</tr>`;
-  if(D.playable&&D.playable.length&&!E){
-    h+=`<tr><td colspan="${ws.length+2}" class="dim" style="padding-top:12px"><b>${escH(L.playable)}</b></td></tr>`;
-    D.playable.forEach(p=>{ h+=`<tr class="vns-other"><td class="sticky"><b>${escH(p.name)}</b></td><td class="dim">PM</td>${ws.map((_,wi)=>`<td style="font-size:12px">${escH((p.cells||[])[wi]||"")}</td>`).join("")}</tr>`; });
+  document.getElementById("vns-tabs").innerHTML=Object.entries(L.tabs).map(([k,t])=>`<button type="button" role="tab" data-t="${k}" aria-selected="${k===VNS_TAB}">${escH(t)}</button>`).join("");
+  document.getElementById("vns-sub").textContent=L.sub[VNS_TAB];
+  const v=document.getElementById("vns-view"), cols=`grid-template-columns:118px repeat(${ws.length},minmax(140px,1fr))${E?" 70px":""}`;
+  const heads=`<div class="hd"></div>`+ws.map((d,i)=>`<div class="hd${d.getTime()===now?" now":""}">${escH(L.wkN(i+1))}<small>${vnsFmt(d)}~</small>${d.getTime()===now?`<em>${escH(L.now)}</em>`:""}</div>`).join("")+(E?`<div class="hd"><button type="button" class="vns-mini" data-vn="addwk">${escH(L.addWeek)}</button></div>`:"");
+  const cell=(g,note,wi,ri,kind,role)=>{
+    const isNow=ws[wi]&&ws[wi].getTime()===now, col=role==="etc"?VNS_COLORS.ETC:vnsColor(g);
+    if(E) return `<div class="cell edit${isNow?" now":""}" style="--c:${VNS_ZERO.test(g)?"var(--line)":col}"><input list="vns-gamelist" data-vn="${kind}" data-r="${ri}" data-w="${wi}" value="${escH(g)}">${kind==="cell"?`<input class="note" data-vn="note" data-r="${ri}" data-w="${wi}" value="${escH(note||"")}" placeholder="${escH(L.note)}">`:""}</div>`;
+    if(VNS_ZERO.test(g)) return `<div class="cell off${isNow?" now":""}">${escH(g||"—")}</div>`;
+    return `<div class="cell${isNow?" now":""}" style="--c:${col}"><span>${escH(g)}</span>${note?`<small class="note">${escH(note)}</small>`:""}</div>`;
+  };
+  if(VNS_TAB==="vid"){
+    let h=`<div class="vns-grid" style="${cols}">${heads}`;
+    VNS_ROLE_ORDER.forEach(role=>{
+      const rows=D.rows.map((r,ri)=>({r,ri})).filter(x=>x.r.role===role); if(!rows.length&&!E) return;
+      const q=VNS_COUNTED.includes(role)?L.perWk(D.quota[role]):L.zero;
+      h+=`<div class="grp">${escH(L.roles[role])} · ${escH(q)}${E?` <button type="button" class="vns-mini" data-vn="addrow" data-role="${role}">${escH(L.addRow)}</button>`:""}</div>`;
+      rows.forEach(({r,ri})=>{
+        h+=E?`<div class="nm edit"><input data-vn="name" data-r="${ri}" value="${escH(r.name)}"><select data-vn="role" data-r="${ri}">${VNS_ROLE_ORDER.map(k=>`<option value="${k}"${k===r.role?" selected":""}>${escH(L.roles[k])}</option>`).join("")}</select></div>`
+             :`<div class="nm">${escH(r.name)}</div>`;
+        h+=ws.map((_,wi)=>cell((r.cells[wi]||"").trim(),(r.notes||[])[wi],wi,ri,"cell",r.role)).join("");
+        if(E) h+=`<div><button type="button" class="vns-mini del" data-vn="del" data-r="${ri}" title="${escH(L.del)}">✕</button></div>`;
+      });
+    });
+    const tot=ws.map((_,wi)=>D.rows.reduce((s,r)=>s+(VNS_COUNTED.includes(r.role)&&!VNS_ZERO.test(r.cells[wi]||"")?(+D.quota[r.role]||0):0),0));
+    h+=`<div class="nm tot">${escH(L.total)}</div>`+tot.map(t=>`<div class="tot">${t}</div>`).join("")+(E?"<div></div>":"");
+    v.innerHTML=h+`</div>`;
+  } else if(VNS_TAB==="pl"){
+    let h=`<div class="vns-grid" style="${cols}">${heads}`;
+    (D.playable||[]).forEach((p,pi)=>{ h+=`<div class="nm">${escH(p.name)}</div>`+ws.map((_,wi)=>{ const g=((p.cells||[])[wi]||"");
+      return E?`<div class="cell edit"><input data-vn="pl" data-r="${pi}" data-w="${wi}" value="${escH(g)}"></div>`
+              :`<div class="cell pl${ws[wi].getTime()===now?" now":""}">${g.split(/\s*·\s*/).filter(Boolean).map(x=>`<span class="chip" style="--c:${vnsColor(x)}">${escH(x)}</span>`).join("")}</div>`; }).join("")+(E?"<div></div>":""); });
+    v.innerHTML=h+`</div>`;
+  } else if(VNS_TAB==="own"){
+    v.innerHTML=`<div class="vns-cards">`+vnsByGame(D).map(([g,x])=>`<div class="vcard" style="--c:${vnsColor(g)}"><div class="ct"><span class="dot"></span>${escH(g)}</div>`+
+      (x.cr.size?`<div class="pr"><i>${escH(g==="ETC"?L.roles.etc:L.roles.creator)}</i><span>${escH([...x.cr].join(" · "))}</span></div>`:"")+
+      (x.ai.size?`<div class="pr"><i>${escH(L.roles.ai)}</i><span>${escH([...x.ai].join(" · "))}</span></div>`:"")+
+      `<div class="cn">${escH(L.video)} <b>${x.n}</b></div></div>`).join("")+`</div>`;
+  } else {
+    v.innerHTML=`<table class="vns-cnt"><thead><tr><th>${escH(L.game)}</th><th class="num">${escH(L.video)}</th></tr></thead><tbody>`+
+      vnsByGame(D).map(([g,x])=>`<tr><td><span class="dot" style="--c:${vnsColor(g)}"></span>${escH(g)}</td><td class="num">${x.n}</td></tr>`).join("")+
+      `<tr class="grand"><td>${escH(L.total)}</td><td class="num">${vnsByGame(D).reduce((s,[,x])=>s+x.n,0)}</td></tr></tbody></table>`;
   }
-  document.getElementById("vns-table").innerHTML=h+"</tbody>";
-  // số video theo game cả chu kỳ
-  const byG={}; D.rows.forEach(r=>{ if(!VNS_COUNTED.includes(r.role)) return; r.cells.forEach(g=>{ g=(g||"").trim(); if(!g||VNS_ZERO.test(g)) return; const k=r.role==="etc"?"ETC":g; byG[k]=(byG[k]||0)+(+D.quota[r.role]||0); }); });
-  document.getElementById("vns-games").innerHTML=`<b>${escH(L.byGame)}:</b> `+Object.entries(byG).sort((a,b)=>b[1]-a[1]).map(([g,v])=>`${escH(g)} <b>${v}</b>`).join(" · ");
-  const eb=document.getElementById("vns-edit"), sb=document.getElementById("vns-save"), cb=document.getElementById("vns-cancel"), ar=document.getElementById("vns-addrow"), aw=document.getElementById("vns-addwk");
-  eb.textContent=L.edit; sb.textContent=L.save; cb.textContent=L.cancel; ar.textContent=L.addRow; aw.textContent=L.addWeek;
-  eb.hidden=!!E||!SUB_API; [sb,cb,ar,aw].forEach(b=>b.hidden=!E);
+  // gợi ý tên game khi sửa
+  const games=new Set([...GAME_ORDER, ...Object.keys(VNS_COLORS), ...D.rows.flatMap(r=>r.cells)].filter(x=>x&&x!=="ETC"));
+  document.getElementById("vns-gamelist").innerHTML=[...games].sort().map(g=>`<option value="${escH(g)}">`).join("")+`<option value="Phản hồi">`;
+  const eb=document.getElementById("vns-edit"), sb=document.getElementById("vns-save"), cb=document.getElementById("vns-cancel");
+  eb.textContent=L.edit; sb.textContent=L.save; cb.textContent=L.cancel;
+  eb.hidden=!!E||!SUB_API; sb.hidden=cb.hidden=!E;
+  card.classList.toggle("editing",!!E);
 }
+document.getElementById("vns-tabs").addEventListener("click",e=>{ const b=e.target.closest("button[data-t]"); if(b){ VNS_TAB=b.dataset.t; renderVNS(); } });
 document.getElementById("vns-edit").addEventListener("click",async()=>{
   const L=VT(), msg=document.getElementById("vns-msg");
   if(!SUB_PW){ const pw=prompt(L.pw,""); if(!pw) return; SUB_PW=pw; }
   try{ await subPost({action:"admin", pw:SUB_PW}); try{ sessionStorage.setItem("ct-sub-pw",SUB_PW); }catch(e){} }
-  catch(e){ SUB_PW=""; msg.textContent=L.err(/password/.test(e.message)?T().exc.err.password||"password":e.message); return; }
-  VNS_EDIT=JSON.parse(JSON.stringify(VNS)); msg.textContent=""; renderVNS();
+  catch(e){ SUB_PW=""; msg.textContent=L.err(e.message); return; }
+  VNS_EDIT=JSON.parse(JSON.stringify(VNS)); VNS_EDIT.rows.forEach(r=>r.notes=r.notes||[]); msg.textContent=""; renderVNS();
 });
 document.getElementById("vns-cancel").addEventListener("click",()=>{ VNS_EDIT=null; document.getElementById("vns-msg").textContent=""; renderVNS(); });
-document.getElementById("vns-addrow").addEventListener("click",()=>{ VNS_EDIT.rows.push({name:"",role:"creator",cells:VNS_EDIT.weeks.map(()=>"")}); renderVNS(); });
-document.getElementById("vns-addwk").addEventListener("click",()=>{
-  const last=new Date(VNS_EDIT.weeks[VNS_EDIT.weeks.length-1]+"T00:00:00"); last.setDate(last.getDate()+7);
-  VNS_EDIT.weeks.push(`${last.getFullYear()}-${String(last.getMonth()+1).padStart(2,"0")}-${String(last.getDate()).padStart(2,"0")}`);
-  VNS_EDIT.rows.forEach(r=>r.cells.push("")); (VNS_EDIT.playable||[]).forEach(p=>(p.cells=p.cells||[]).push("")); renderVNS();
+const vnsView=document.getElementById("vns-view");
+vnsView.addEventListener("input",e=>{
+  const el=e.target.closest("[data-vn]"); if(!el||!VNS_EDIT) return; const ri=+el.dataset.r, wi=+el.dataset.w;
+  if(el.dataset.vn==="name") VNS_EDIT.rows[ri].name=el.value;
+  else if(el.dataset.vn==="cell") VNS_EDIT.rows[ri].cells[wi]=el.value;
+  else if(el.dataset.vn==="note") VNS_EDIT.rows[ri].notes[wi]=el.value;
+  else if(el.dataset.vn==="pl") VNS_EDIT.playable[ri].cells[wi]=el.value;
 });
-document.getElementById("vns-table").addEventListener("input",e=>{
-  const el=e.target.closest("[data-vn]"); if(!el||!VNS_EDIT) return; const r=VNS_EDIT.rows[+el.dataset.r];
-  if(el.dataset.vn==="name") r.name=el.value; else if(el.dataset.vn==="cell") r.cells[+el.dataset.w]=el.value;
-});
-document.getElementById("vns-table").addEventListener("change",e=>{
+vnsView.addEventListener("change",e=>{
   const el=e.target.closest("[data-vn]"); if(!el||!VNS_EDIT) return;
   if(el.dataset.vn==="role"){ VNS_EDIT.rows[+el.dataset.r].role=el.value; renderVNS(); }
+  else if(el.dataset.vn==="cell") renderVNS();   // đổi màu ô theo game mới
 });
-document.getElementById("vns-table").addEventListener("click",e=>{
-  const b=e.target.closest('button[data-vn="del"]'); if(!b||!VNS_EDIT) return; VNS_EDIT.rows.splice(+b.dataset.r,1); renderVNS();
+vnsView.addEventListener("click",e=>{
+  const b=e.target.closest("button[data-vn]"); if(!b||!VNS_EDIT) return;
+  if(b.dataset.vn==="del"){ VNS_EDIT.rows.splice(+b.dataset.r,1); }
+  if(b.dataset.vn==="addrow"){ VNS_EDIT.rows.push({name:"",role:b.dataset.role,cells:VNS_EDIT.weeks.map(()=>""),notes:[]}); }
+  if(b.dataset.vn==="addwk"){
+    const last=new Date(VNS_EDIT.weeks[VNS_EDIT.weeks.length-1]+"T00:00:00"); last.setDate(last.getDate()+7);
+    VNS_EDIT.weeks.push(`${last.getFullYear()}-${String(last.getMonth()+1).padStart(2,"0")}-${String(last.getDate()).padStart(2,"0")}`);
+    VNS_EDIT.rows.forEach(r=>r.cells.push("")); (VNS_EDIT.playable||[]).forEach(p=>(p.cells=p.cells||[]).push(""));
+  }
+  renderVNS();
 });
 document.getElementById("vns-save").addEventListener("click",async e=>{
   const L=VT(), msg=document.getElementById("vns-msg");
-  VNS_EDIT.rows=VNS_EDIT.rows.filter(r=>r.name.trim()); VNS_EDIT.rows.forEach(r=>r.name=r.name.trim());
+  VNS_EDIT.rows=VNS_EDIT.rows.filter(r=>r.name.trim()); VNS_EDIT.rows.forEach(r=>{ r.name=r.name.trim(); if(!(r.notes||[]).some(Boolean)) delete r.notes; });
   e.target.disabled=true; msg.textContent=L.saving;
   try{ await subPost({action:"vnsSave", pw:SUB_PW, data:VNS_EDIT}); VNS=VNS_EDIT; VNS_EDIT=null; VNS_LIVE=true; applyVNS(); msg.textContent=L.saved; repaint(); }
   catch(err){ msg.textContent=L.err(err.message); }
