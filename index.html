@@ -691,9 +691,7 @@
   .vcard .pr i{font-style:normal;color:var(--ink-2);min-width:70px}
   .vcard .cn{margin-top:8px;padding-top:6px;border-top:1px dashed var(--line);color:var(--ink-2);font-size:12.5px}
   .vns-grid{--bn:#9B6BE0}
-  .vns-grid .cell.sw{--c:var(--bn);border:1.5px solid color-mix(in srgb,var(--bn) 60%,transparent);border-left:4px solid var(--bn);color:var(--ink);font-weight:650;
-    background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--bn) 22%,var(--panel)) 0 8px,color-mix(in srgb,var(--bn) 12%,var(--panel)) 8px 16px)}
-  .vns-grid .cell.sw .bi{margin-right:5px}
+  .vns-grid .cell.sw{background:var(--bn);border:1px solid var(--bn);color:#fff;font-weight:700}
   .vns-grid .cell.img{flex-direction:column;flex-wrap:nowrap;gap:3px}
   .vns-grid .cell.img .day{display:flex;align-items:center;gap:6px}
   .vns-grid .cell.img .day i{font-style:normal;font-size:11px;color:var(--ink-2);width:22px}
@@ -3321,7 +3319,7 @@ function renderVNS(){
     const isNow=ws[wi]&&ws[wi].getTime()===now, col=role==="etc"?VNS_COLORS.ETC:vnsColor(g);
     if(E) return `<div class="cell edit${isNow?" now":""}" style="--c:${VNS_ZERO.test(g)?"var(--line)":col}"><input list="vns-gamelist" data-vn="${kind}" data-r="${ri}" data-w="${wi}" value="${escH(g)}">${kind==="cell"?`<input class="note" data-vn="note" data-r="${ri}" data-w="${wi}" value="${escH(note||"")}" placeholder="${escH(L.note)}">`:""}</div>`;
     if(VNS_ZERO.test(g)) return `<div class="cell off${isNow?" now":""}">${escH(g||"—")}</div>`;
-    if(VNS_NONGAME.test(g)&&VNS_COUNTED.includes(role)) return `<div class="cell sw${isNow?" now":""}"><span><span class="bi">🖼</span>${escH(g)}</span>${note?`<small class="note">${escH(note)}</small>`:""}</div>`;
+    if(VNS_NONGAME.test(g)&&VNS_COUNTED.includes(role)) return `<div class="cell sw${isNow?" now":""}"><span>${escH(g)}</span>${note?`<small class="note">${escH(note)}</small>`:""}</div>`;
     return `<div class="cell${isNow?" now":""}" style="--c:${col}"><span>${escH(g)}</span>${note?`<small class="note">${escH(note)}</small>`:""}</div>`;
   };
   if(VNS_TAB==="vid"){
