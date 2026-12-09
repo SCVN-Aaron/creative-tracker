@@ -25,7 +25,8 @@ const KR_TARGET_RE = /^\s*(\d+\.\s*)?VN\s*제작\s*$/;    // chỉ ghi vào thư
 const SKIP_RE = /^(TEST|Please Delete|_Rejected)$/i;
 const PENDING_NAME = '_Nộp video (chờ duyệt)';
 const HEAD = ['ID', 'Time', 'Creator', 'Game', 'Task', 'Number', 'Lang', 'Width', 'Height', 'Duration',
-  'Original name', 'Bytes', 'Final name', 'Folder ID', 'File ID', 'Status', 'Note', 'Decided', 'KR file ID'];
+  'Original name', 'Bytes', 'Final name', 'Folder ID', 'File ID', 'Status', 'Note', 'Decided', 'KR file ID',
+  'Concept Name', 'Concept Media', 'Script'];   // 3 cột cuối: thông tin ghi Crebo/Slack theo creative
 const MAX_BYTES = 100 * 1024 * 1024;   // tối đa 100 MB mỗi file (dashboard cũng chặn)
 const SIZES = ['1920x1080', '1080x1080', '1080x1920'], MAX_SEC = 60;   // khổ chuẩn, tối đa 1 phút
 const MAX_PER_HOUR = 300;                    // chặn spam: tối đa số file nhận mỗi giờ
@@ -62,6 +63,7 @@ function tab_(name, head) {
   let sh = name ? ss.getSheetByName(name) : ss.getSheets()[0];
   if (!sh) sh = ss.insertSheet(name);
   if (sh.getLastRow() === 0) { sh.appendRow(head); sh.setFrozenRows(1); }
+  else if (sh.getLastColumn() < head.length) sh.getRange(1, 1, 1, head.length).setValues([head]);   // thêm tiêu đề cột mới
   return sh;
 }
 const sheet_ = () => tab_(null, HEAD);
@@ -196,7 +198,7 @@ function doGet(e) {
     if (e && e.parameter && e.parameter.action === 'diag') {
       const info = JSON.parse(UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?access_token=' + ScriptApp.getOAuthToken(), { muteHttpExceptions: true }).getContentText() || '{}');
       const scopes = String(info.scope || '').split(' ');
-      return out_({ ok: true, version: 'submit_api 2026-12-09h', driveFull: scopes.indexOf('https://www.googleapis.com/auth/drive') >= 0, scopes: scopes });
+      return out_({ ok: true, version: 'submit_api 2026-12-09i', driveFull: scopes.indexOf('https://www.googleapis.com/auth/drive') >= 0, scopes: scopes });
     }
     return out_({ ok: true, rows: rows_().filter(r => r['Status'] !== 'uploading').map(pub_) });
   } catch (err) { return out_({ ok: false, error: String(err.message || err) }); }
@@ -263,7 +265,8 @@ function init_(b) {
   const url = r.getHeaders()['Location'] || r.getHeaders()['location'];
   if (r.getResponseCode() >= 300 || !url) throw new Error('Drive ' + r.getResponseCode() + ': ' + r.getContentText().slice(0, 200));
   withLock_(() => sheet_().appendRow([id, new Date(), creator, game, clean_(b.task, 200), clean_(b.number, 20), clean_(b.lang, 10),
-    +b.w || '', +b.h || '', +b.dur || '', clean_(b.orig, 200), bytes, name, '', '', 'uploading', '', '', '']));
+    +b.w || '', +b.h || '', +b.dur || '', clean_(b.orig, 200), bytes, name, '', '', 'uploading', '', '', '',
+    clean_(b.concept, 120), clean_(b.media, 300), String(b.script == null ? '' : b.script).replace(/\t/g, ' ').trim().slice(0, 3000)]));
   return { ok: true, id: id, url: url };
 }
 // Trình duyệt báo đã tải xong → kiểm tra file nằm đúng thư mục chờ duyệt rồi chuyển sang "pending"
