@@ -1,0 +1,34 @@
+{
+  "title": "Tài nguyên Creative · Việt Nam — chu kỳ 4 tuần",
+  "weeks": ["2026-12-14", "2026-12-21", "2026-12-28", "2027-01-04"],
+  "quota": {"creator": 12, "ai": 10, "etc": 12},
+  "rows": [
+    {"name": "Aaron",   "role": "creator", "cells": ["Spinminer", "Phản hồi", "Spinminer", "Phản hồi"]},
+    {"name": "Elvis",   "role": "creator", "cells": ["Bulldozer Master", "Bulldozer Master", "Themepark Manager", "Themepark Manager"]},
+    {"name": "Cyan",    "role": "creator", "cells": ["Prison Life", "Lumber Chopper", "My Fish Shop", "Spinminer"], "notes": ["thay cho Dragon Burst, chỉ tuần này", "", "", ""]},
+    {"name": "Jay",     "role": "creator", "cells": ["Dragon Burst", "Paper Delivery Boy", "Snake Clash", "Snake Clash"]},
+    {"name": "Falcon",  "role": "creator", "cells": ["Snake Clash", "Snake Clash", "Arrow Fever", "Arrow Fever"]},
+    {"name": "Anthony", "role": "creator", "cells": ["Shark Universe", "Shark Universe", "Captain of Space", "Rush Attack"]},
+    {"name": "Tilda",   "role": "creator", "cells": ["Fantasy X Hunter", "Fantasy X Hunter", "Pizza Ready", "Pizza Ready"]},
+    {"name": "Miko",    "role": "etc",     "cells": ["Oki Squad", "Nightfall Defense", "Portal Quest", "Forge & Fortune"]},
+    {"name": "Pax",     "role": "ai",      "cells": ["Bulldozer Master", "Bulldozer Master", "XP Hero", "XP Hero"]},
+    {"name": "Min",     "role": "ai",      "cells": ["XP Hero", "XP Hero", "Bulldozer Master", "Bulldozer Master"]},
+    {"name": "Ellie",   "role": "ai",      "cells": ["Dinosaur Universe", "XP Hero", "Bulldozer Master", "Bulldozer Master"]},
+    {"name": "Kurly",   "role": "youtube", "cells": ["Bulldozer YouTube", "Bulldozer YouTube", "Bulldozer YouTube", "Bulldozer YouTube"]},
+    {"name": "Hozler",  "role": "youtube", "cells": ["Bulldozer YouTube", "Bulldozer YouTube", "Bulldozer YouTube", "Bulldozer YouTube"]},
+    {"name": "Thiago",  "role": "youtube", "cells": ["Bulldozer YouTube", "Bulldozer YouTube", "Bulldozer YouTube", "Bulldozer YouTube"]},
+    {"name": "Yuna",    "role": "youtube", "cells": ["Bulldozer YouTube", "Bulldozer YouTube", "Bulldozer YouTube", "Bulldozer YouTube"]},
+    {"name": "Trace",   "role": "hypereels", "cells": ["Hypereels", "Hypereels", "Hypereels", "Hypereels"]},
+    {"name": "Jasper",  "role": "hypereels", "cells": ["Hypereels", "Hypereels", "Hypereels", "Hypereels"]},
+    {"name": "Zaid",    "role": "social",  "cells": ["Social marketing", "Social marketing", "Social marketing", "Social marketing"]},
+    {"name": "Max",     "role": "social",  "cells": ["Social marketing", "Social marketing", "Social marketing", "Social marketing"]},
+    {"name": "Ruelle",  "role": "image",   "cells": ["Hình ảnh", "Hình ảnh", "Hình ảnh", "Hình ảnh"]},
+    {"name": "Quinne",  "role": "image",   "cells": ["Hình ảnh", "Hình ảnh", "Hình ảnh", "Hình ảnh"]},
+    {"name": "Elliot",  "role": "crm",     "cells": ["CRM", "CRM", "CRM", "CRM"]}
+  ],
+  "playable": [
+    {"name": "Bomi", "cells": ["My Fish Shop · Mosquito · 엄마찾아탕탕탕", "Cafe Life · Outlets Rush · Office Life", "ASMR Rainbow Jelly · My Supermarket · Master Hospital", "Coffee Break · Upside Down · Dragon Burst"]},
+    {"name": "Mee",  "cells": ["Prison Life · Burger Please · Crab Life", "Target Smash · Smash Down · Shopping Empire", "Goldvale Mines · FarmTale · Terminal Master", "My Food Street · Heli Hog Hunt · Art Drawing 3D"]},
+    {"name": "Cyno", "cells": ["Spinminer · Captain of Space · Hotel Manager", "Grow Glow Slime · Ant Kingdom · WaterPark Boys", "Burger Simulator · Dino King · My Dream Store", "Whack Stack · Hit and Run · Frozia"]}
+  ]
+}
