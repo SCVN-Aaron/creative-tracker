@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-09T12:00:00Z",
+ "updated": "2026-12-09T13:00:00Z",
  "title": "Tài nguyên Creative · Việt Nam — chu kỳ 4 tuần",
  "weeks": [
   "2026-12-14",
@@ -81,6 +81,26 @@
     "Banner",
     "Pizza Ready",
     "Banner"
+   ]
+  },
+  {
+   "name": "Ruelle",
+   "role": "creator",
+   "cells": [
+    "Banner",
+    "Fantasy X Hunter",
+    "Banner",
+    "Pizza Ready"
+   ]
+  },
+  {
+   "name": "Quinne",
+   "role": "creator",
+   "cells": [
+    "Banner",
+    "Shark Universe",
+    "Banner",
+    "Rush Attack"
    ]
   },
   {
@@ -201,26 +221,6 @@
     "Social marketing",
     "Social marketing",
     "Social marketing"
-   ]
-  },
-  {
-   "name": "Ruelle",
-   "role": "image",
-   "cells": [
-    "Hình ảnh",
-    "Fantasy X Hunter",
-    "Hình ảnh",
-    "Pizza Ready"
-   ]
-  },
-  {
-   "name": "Quinne",
-   "role": "image",
-   "cells": [
-    "Hình ảnh",
-    "Shark Universe",
-    "Hình ảnh",
-    "Rush Attack"
    ]
   },
   {
