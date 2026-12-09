@@ -188,10 +188,15 @@ function checkPw_(pw) {
 function doGet(e) {
   try {
     // ?action=diag → kiểm tra quyền: script đang chạy với quyền Drive gì (không lộ mật khẩu / token)
+    // ?action=vns → lịch phân bổ VN (admin sửa trên dashboard), lưu ở Script property VN_SCHEDULE
+    if (e && e.parameter && e.parameter.action === 'vns') {
+      const raw = PropertiesService.getScriptProperties().getProperty('VN_SCHEDULE');
+      return out_({ ok: true, data: raw ? JSON.parse(raw) : null });
+    }
     if (e && e.parameter && e.parameter.action === 'diag') {
       const info = JSON.parse(UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?access_token=' + ScriptApp.getOAuthToken(), { muteHttpExceptions: true }).getContentText() || '{}');
       const scopes = String(info.scope || '').split(' ');
-      return out_({ ok: true, version: 'submit_api 2026-12-03g', driveFull: scopes.indexOf('https://www.googleapis.com/auth/drive') >= 0, scopes: scopes });
+      return out_({ ok: true, version: 'submit_api 2026-12-09h', driveFull: scopes.indexOf('https://www.googleapis.com/auth/drive') >= 0, scopes: scopes });
     }
     return out_({ ok: true, rows: rows_().filter(r => r['Status'] !== 'uploading').map(pub_) });
   } catch (err) { return out_({ ok: false, error: String(err.message || err) }); }
@@ -218,6 +223,13 @@ function doPost(e) {
     if (b.action === 'admin') return out_({ ok: true, rows: rows_().map(r => Object.assign(pub_(r), { fileId: r['File ID'], folderId: r['Folder ID'], orig: r['Original name'], bytes: r['Bytes'] })) });
     if (b.action === 'approve') return out_(approve_(b));
     if (b.action === 'check') return out_(check_(b));
+    if (b.action === 'vnsSave') {
+      const d = b.data || {}, raw = JSON.stringify(d);
+      if (!Array.isArray(d.weeks) || !Array.isArray(d.rows) || !d.quota) throw new Error('bad schedule');
+      if (raw.length > 8500) throw new Error('schedule too large');
+      PropertiesService.getScriptProperties().setProperty('VN_SCHEDULE', raw);
+      return out_({ ok: true });
+    }
     if (b.action === 'reject') return out_(reject_(b));
     return out_({ ok: false, error: 'action' });
   } catch (err) {
