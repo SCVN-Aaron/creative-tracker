@@ -3227,15 +3227,15 @@ const VNS_TXT={
  vi:{title:"Tài nguyên Creative · Việt Nam", cycle:(a,b)=>`chu kỳ 4 tuần · ${a} – ${b}`,
   teams:{all:"Tất cả",ua:"Team UA",ai:"Team AI"}, tabs:{vid:"Lịch video",own:"Phụ trách theo game",img:"Lịch hình ảnh · banner",pl:"Lịch playable",cnt:"Số lượng theo game"},
   sub:{vid:"Mỗi người làm một game mỗi tuần. YouTube, Hypereels, social marketing, hình ảnh và CRM không tính vào số video game. Từ chu kỳ này PM không làm chung với creator.",
-       own:"Người phụ trách từng game trong chu kỳ. Con số là tổng video của chu kỳ.", pl:"Mỗi PM làm 3 playable mỗi tuần, theo game được giao tuần đó.", img:"Mỗi ngày 1 game banner, 3 ảnh (đã gồm biến thể kích thước). Tuần có 👤 là người làm thay tuần đó. Ghi tất cả hình ảnh lên Crebo.", cnt:"Tổng video game trong chu kỳ, theo lịch."},
+       own:"Người phụ trách từng game trong chu kỳ. Con số là tổng video của chu kỳ.", pl:"Mỗi PM làm 3 playable mỗi tuần, theo game được giao tuần đó.", img:"Mỗi ngày 1 game banner, 3 ảnh (đã gồm biến thể kích thước). 👤 là người làm tuần đó. Ghi tất cả hình ảnh lên Crebo.", cnt:"Tổng video game trong chu kỳ, theo lịch."},
   wkN:n=>`Tuần ${n}`, now:"tuần này", total:"Tổng video game", edit:"✎ Sửa lịch", save:"Lưu", cancel:"Huỷ", addRow:"+ thêm người", addWeek:"+ tuần", del:"Xoá người này", note:"ghi chú",
   pw:"Mật khẩu admin:", saved:"Đã lưu — tool dùng lịch mới ngay.", saving:"Đang lưu…", err:e=>`Lỗi: ${e}`, src:l=>l?"lịch đã sửa trên tool":"bản lưu data/vn_schedule.json", perWk:q=>`${q} video/tuần`, zero:"không tính vào số video game",
   roles:{creator:"Creator",ai:"AI Creator",etc:"ETC",youtube:"YouTube",hypereels:"Hypereels",social:"Social marketing",image:"Hình ảnh",crm:"CRM"}, video:"Video", game:"Game", pm:"PM",
-  days:["T2","T3","T4","T5","T6"], imgBy:"người làm thay (trống = chính chủ)", instead:n=>`làm thay ${n}`, bannerGames:(g,n)=>`Game làm banner trong chu kỳ: ${g} game · ${n} ngày (${n*3} ảnh)`},
+  days:["T2","T3","T4","T5","T6"], imgBy:"người làm tuần này (trống = tên hàng)", instead:n=>`làm thay ${n}`, bannerGames:(g,n)=>`Game làm banner trong chu kỳ: ${g} game · ${n} ngày (${n*3} ảnh)`},
  en:{title:"Creative resources · Vietnam", cycle:(a,b)=>`4-week cycle · ${a} – ${b}`,
   teams:{all:"All",ua:"UA team",ai:"AI team"}, tabs:{vid:"Video schedule",own:"Owners by game",img:"Image · banner schedule",pl:"Playable schedule",cnt:"Videos by game"},
   sub:{vid:"One game per person per week. YouTube, Hypereels, social marketing, images and CRM don't count toward game videos. From this cycle PMs don't pair with creators.",
-       own:"Who owns each game this cycle. The number is the cycle's video total.", pl:"Each PM makes 3 playables a week for the games assigned that week.", img:"One banner game a day, 3 images (size variants included). 👤 marks who covers that week. Log every image on Crebo.", cnt:"Game videos in the cycle, from the schedule."},
+       own:"Who owns each game this cycle. The number is the cycle's video total.", pl:"Each PM makes 3 playables a week for the games assigned that week.", img:"One banner game a day, 3 images (size variants included). 👤 marks who makes them that week. Log every image on Crebo.", cnt:"Game videos in the cycle, from the schedule."},
   wkN:n=>`Week ${n}`, now:"this week", total:"Game videos", edit:"✎ Edit schedule", save:"Save", cancel:"Cancel", addRow:"+ add person", addWeek:"+ week", del:"Remove this person", note:"note",
   pw:"Admin password:", saved:"Saved — the tool uses the new schedule now.", saving:"Saving…", err:e=>`Error: ${e}`, src:l=>l?"schedule edited on the tool":"saved copy data/vn_schedule.json", perWk:q=>`${q} videos/week`, zero:"not counted toward game videos",
   roles:{creator:"Creator",ai:"AI Creator",etc:"ETC",youtube:"YouTube",hypereels:"Hypereels",social:"Social marketing",image:"Images",crm:"CRM"}, video:"Videos", game:"Game", pm:"PM",
@@ -3243,7 +3243,7 @@ const VNS_TXT={
  ko:{title:"크리에이티브 리소스 · 베트남", cycle:(a,b)=>`4주 사이클 · ${a} – ${b}`,
   teams:{all:"전체",ua:"UA 팀",ai:"AI 팀"}, tabs:{vid:"영상 스케줄",own:"게임별 담당",img:"이미지 · 배너 스케줄",pl:"플레이어블 스케줄",cnt:"타이틀별 수량"},
   sub:{vid:"한 사람이 한 주에 한 타이틀. 유튜브·하입릴스·소셜 마케팅·이미지·CRM은 게임 영상 수에 넣지 않는다. 이번 사이클부터 PM은 크리에이터와 함께 작업하지 않는다.",
-       own:"사이클 동안 각 타이틀 담당자. 숫자는 사이클 영상 수.", pl:"PM 한 명이 주 3개씩, 그 주에 배정된 타이틀로 만든다.", img:"하루 1타이틀 배너, 3장(사이즈 베리 포함). 👤 표시는 그 주 대신 하는 사람. 만든 이미지는 전부 크레보에 기록.", cnt:"스케줄 기준 사이클 게임 영상 수."},
+       own:"사이클 동안 각 타이틀 담당자. 숫자는 사이클 영상 수.", pl:"PM 한 명이 주 3개씩, 그 주에 배정된 타이틀로 만든다.", img:"하루 1타이틀 배너, 3장(사이즈 베리 포함). 👤 표시는 그 주 담당자. 만든 이미지는 전부 크레보에 기록.", cnt:"스케줄 기준 사이클 게임 영상 수."},
   wkN:n=>`${n}주차`, now:"이번 주", total:"게임 영상 수", edit:"✎ 일정 수정", save:"저장", cancel:"취소", addRow:"+ 추가", addWeek:"+ 주", del:"삭제", note:"메모",
   pw:"관리자 비밀번호:", saved:"저장됨 — 새 일정이 바로 적용됩니다.", saving:"저장 중…", err:e=>`오류: ${e}`, src:l=>l?"툴에서 수정한 일정":"저장본 data/vn_schedule.json", perWk:q=>`주 ${q}개`, zero:"게임 영상 수에 안 셈",
   roles:{creator:"크리에이터",ai:"AI 크리에이터",etc:"ETC",youtube:"유튜브",hypereels:"하입릴스",social:"소셜 마케팅",image:"이미지",crm:"CRM"}, video:"영상", game:"게임", pm:"PM",
@@ -3339,10 +3339,10 @@ function renderVNS(){
   } else if(VNS_TAB==="img"){
     const days=L.days, imgs=D.images||[], cnt={};
     let h=`<div class="vns-grid" style="${cols}">${heads}`;
-    imgs.forEach((im,ii)=>{ h+=`<div class="nm">${escH(im.name)}</div>`+ws.map((_,wi)=>{ const gs=(im.days||[])[wi]||[], by=((im.by||[])[wi]||"").trim();
+    imgs.forEach((im,ii)=>{ h+=`<div class="nm">${E?escH(im.name):"Banner "+(ii+1)}</div>`+ws.map((_,wi)=>{ const gs=(im.days||[])[wi]||[], by=((im.by||[])[wi]||"").trim();
       gs.forEach(g=>{ if(g) cnt[g]=(cnt[g]||0)+1; });
       if(E) return `<div class="cell edit"><input data-vn="img" data-r="${ii}" data-w="${wi}" value="${escH(gs.join(" · "))}"><input class="note" data-vn="imgby" data-r="${ii}" data-w="${wi}" value="${escH(by)}" placeholder="${escH(L.imgBy)}"></div>`;
-      return `<div class="cell pl img${ws[wi].getTime()===now?" now":""}">${by?`<div class="by">👤 ${escH(by)} <small>${escH(L.instead(im.name))}</small></div>`:""}`+
+      return `<div class="cell pl img${ws[wi].getTime()===now?" now":""}"><div class="by">👤 ${escH(by||im.name)}</div>`+
         gs.map((g,di)=>g?`<div class="day"><i>${escH(days[di]||"")}</i><span class="chip" style="--c:${vnsColor(g)}">${escH(g)}</span></div>`:"").join("")+`</div>`; }).join("")+(E?"<div></div>":""); });
     h+=`</div>`;
     const list=Object.entries(cnt).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
