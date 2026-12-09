@@ -690,6 +690,15 @@
   .vcard .pr{display:flex;gap:8px;font-size:12.5px;padding:2px 0}
   .vcard .pr i{font-style:normal;color:var(--ink-2);min-width:70px}
   .vcard .cn{margin-top:8px;padding-top:6px;border-top:1px dashed var(--line);color:var(--ink-2);font-size:12.5px}
+  .vns-grid .cell.sw{border-style:dashed;border-color:color-mix(in srgb,#B9A06A 55%,transparent);background:color-mix(in srgb,#B9A06A 10%,transparent);color:var(--ink)}
+  .vns-grid .cell.img{flex-direction:column;flex-wrap:nowrap;gap:3px}
+  .vns-grid .cell.img .day{display:flex;align-items:center;gap:6px}
+  .vns-grid .cell.img .day i{font-style:normal;font-size:11px;color:var(--ink-2);width:22px}
+  .vns-grid .cell.img .by{font-size:12px;font-weight:650;margin-bottom:2px}
+  .vns-grid .cell.img .by small{font-weight:500;color:var(--ink-2)}
+  .vns-h3{font-size:13px;margin:14px 0 6px}
+  .vns-banner{display:flex;flex-wrap:wrap;gap:5px}
+  .vns-banner .chip{font-size:12px;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--c) 16%,var(--panel));border:1px solid color-mix(in srgb,var(--c) 35%,transparent)}
   .vns-cnt{border-collapse:collapse;font-size:13px;min-width:320px}
   .vns-cnt th,.vns-cnt td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left}
   .vns-cnt .num{text-align:right}
@@ -3202,6 +3211,12 @@ const vnsTeamOk=role=>VNS_TEAM==="all"||(VNS_TEAM==="ai")===VNS_AI_ROLES.include
 const VNS_COUNTED=["creator","ai","etc"];
 const VNS_ROLE_ORDER=["creator","etc","ai","youtube","hypereels","social","image","crm"];
 const VNS_ZERO=/phản hồi|feedback|피드백|nghỉ|^\s*[-—–]?\s*$/i;
+// ô không phải video game (banner, YouTube, Hypereels, social, CRM) → không tính
+const VNS_NONGAME=/hình ảnh|banner|이미지|youtube|hypereels|social|crm/i;
+// số video game của 1 ô: vai trò có chỉ tiêu → chỉ tiêu vai trò; người làm hình ảnh/social được giao 1 game video (thay creator) → chỉ tiêu creator
+function vnsQ(D,role,cell){ cell=String(cell||"").trim(); if(VNS_ZERO.test(cell)||VNS_NONGAME.test(cell)) return 0;
+  return VNS_COUNTED.includes(role)?(+D.quota[role]||0):(+D.quota.creator||0); }
+const vnsHasGame=(D,r)=>r.cells.some(c=>vnsQ(D,r.role,c)>0);
 // màu game giống trang team Hàn; game khác tự sinh màu theo tên
 const VNS_COLORS={"Bulldozer Master":"#E2A94F","XP Hero":"#6F93E3","Snake Clash":"#5FB48B","Pizza Ready":"#E58467","Dinosaur Universe":"#9C89DD","Themepark Manager":"#4DB2BE","Arrow Fever":"#7FA6D9","Shark Universe":"#5E9BB5","Rush Attack":"#D98B6A","Paper Delivery Boy":"#C7A06A","Lumber Chopper":"#8DAE6B","My Fish Shop":"#6FB0C9","Fantasy X Hunter":"#D981AC","Spinminer":"#BF9B57","Captain of Space":"#7C86C9","Dragon Burst":"#C96F6F","ETC":"#A8ADB4","Prison Life":"#C9B07F"};
 function vnsColor(g){
@@ -3210,26 +3225,29 @@ function vnsColor(g){
 }
 const VNS_TXT={
  vi:{title:"Tài nguyên Creative · Việt Nam", cycle:(a,b)=>`chu kỳ 4 tuần · ${a} – ${b}`,
-  teams:{all:"Tất cả",ua:"Team UA",ai:"Team AI"}, tabs:{vid:"Lịch video",own:"Phụ trách theo game",pl:"Lịch playable",cnt:"Số lượng theo game"},
+  teams:{all:"Tất cả",ua:"Team UA",ai:"Team AI"}, tabs:{vid:"Lịch video",own:"Phụ trách theo game",img:"Lịch hình ảnh · banner",pl:"Lịch playable",cnt:"Số lượng theo game"},
   sub:{vid:"Mỗi người làm một game mỗi tuần. YouTube, Hypereels, social marketing, hình ảnh và CRM không tính vào số video game. Từ chu kỳ này PM không làm chung với creator.",
-       own:"Người phụ trách từng game trong chu kỳ. Con số là tổng video của chu kỳ.", pl:"Mỗi PM làm 3 playable mỗi tuần, theo game được giao tuần đó.", cnt:"Tổng video game trong chu kỳ, theo lịch."},
+       own:"Người phụ trách từng game trong chu kỳ. Con số là tổng video của chu kỳ.", pl:"Mỗi PM làm 3 playable mỗi tuần, theo game được giao tuần đó.", img:"Mỗi ngày 1 game banner, 3 ảnh (đã gồm biến thể kích thước). Tuần có 👤 là người làm thay tuần đó. Ghi tất cả hình ảnh lên Crebo.", cnt:"Tổng video game trong chu kỳ, theo lịch."},
   wkN:n=>`Tuần ${n}`, now:"tuần này", total:"Tổng video game", edit:"✎ Sửa lịch", save:"Lưu", cancel:"Huỷ", addRow:"+ thêm người", addWeek:"+ tuần", del:"Xoá người này", note:"ghi chú",
   pw:"Mật khẩu admin:", saved:"Đã lưu — tool dùng lịch mới ngay.", saving:"Đang lưu…", err:e=>`Lỗi: ${e}`, src:l=>l?"lịch đã sửa trên tool":"bản lưu data/vn_schedule.json", perWk:q=>`${q} video/tuần`, zero:"không tính vào số video game",
-  roles:{creator:"Creator",ai:"AI Creator",etc:"ETC",youtube:"YouTube",hypereels:"Hypereels",social:"Social marketing",image:"Hình ảnh",crm:"CRM"}, video:"Video", game:"Game", pm:"PM"},
+  roles:{creator:"Creator",ai:"AI Creator",etc:"ETC",youtube:"YouTube",hypereels:"Hypereels",social:"Social marketing",image:"Hình ảnh",crm:"CRM"}, video:"Video", game:"Game", pm:"PM",
+  days:["T2","T3","T4","T5","T6"], imgBy:"người làm thay (trống = chính chủ)", instead:n=>`làm thay ${n}`, bannerGames:(g,n)=>`Game làm banner trong chu kỳ: ${g} game · ${n} ngày (${n*3} ảnh)`},
  en:{title:"Creative resources · Vietnam", cycle:(a,b)=>`4-week cycle · ${a} – ${b}`,
-  teams:{all:"All",ua:"UA team",ai:"AI team"}, tabs:{vid:"Video schedule",own:"Owners by game",pl:"Playable schedule",cnt:"Videos by game"},
+  teams:{all:"All",ua:"UA team",ai:"AI team"}, tabs:{vid:"Video schedule",own:"Owners by game",img:"Image · banner schedule",pl:"Playable schedule",cnt:"Videos by game"},
   sub:{vid:"One game per person per week. YouTube, Hypereels, social marketing, images and CRM don't count toward game videos. From this cycle PMs don't pair with creators.",
-       own:"Who owns each game this cycle. The number is the cycle's video total.", pl:"Each PM makes 3 playables a week for the games assigned that week.", cnt:"Game videos in the cycle, from the schedule."},
+       own:"Who owns each game this cycle. The number is the cycle's video total.", pl:"Each PM makes 3 playables a week for the games assigned that week.", img:"One banner game a day, 3 images (size variants included). 👤 marks who covers that week. Log every image on Crebo.", cnt:"Game videos in the cycle, from the schedule."},
   wkN:n=>`Week ${n}`, now:"this week", total:"Game videos", edit:"✎ Edit schedule", save:"Save", cancel:"Cancel", addRow:"+ add person", addWeek:"+ week", del:"Remove this person", note:"note",
   pw:"Admin password:", saved:"Saved — the tool uses the new schedule now.", saving:"Saving…", err:e=>`Error: ${e}`, src:l=>l?"schedule edited on the tool":"saved copy data/vn_schedule.json", perWk:q=>`${q} videos/week`, zero:"not counted toward game videos",
-  roles:{creator:"Creator",ai:"AI Creator",etc:"ETC",youtube:"YouTube",hypereels:"Hypereels",social:"Social marketing",image:"Images",crm:"CRM"}, video:"Videos", game:"Game", pm:"PM"},
+  roles:{creator:"Creator",ai:"AI Creator",etc:"ETC",youtube:"YouTube",hypereels:"Hypereels",social:"Social marketing",image:"Images",crm:"CRM"}, video:"Videos", game:"Game", pm:"PM",
+  days:["Mon","Tue","Wed","Thu","Fri"], imgBy:"covering person (empty = owner)", instead:n=>`covering ${n}`, bannerGames:(g,n)=>`Banner games this cycle: ${g} games · ${n} days (${n*3} images)`},
  ko:{title:"크리에이티브 리소스 · 베트남", cycle:(a,b)=>`4주 사이클 · ${a} – ${b}`,
-  teams:{all:"전체",ua:"UA 팀",ai:"AI 팀"}, tabs:{vid:"영상 스케줄",own:"게임별 담당",pl:"플레이어블 스케줄",cnt:"타이틀별 수량"},
+  teams:{all:"전체",ua:"UA 팀",ai:"AI 팀"}, tabs:{vid:"영상 스케줄",own:"게임별 담당",img:"이미지 · 배너 스케줄",pl:"플레이어블 스케줄",cnt:"타이틀별 수량"},
   sub:{vid:"한 사람이 한 주에 한 타이틀. 유튜브·하입릴스·소셜 마케팅·이미지·CRM은 게임 영상 수에 넣지 않는다. 이번 사이클부터 PM은 크리에이터와 함께 작업하지 않는다.",
-       own:"사이클 동안 각 타이틀 담당자. 숫자는 사이클 영상 수.", pl:"PM 한 명이 주 3개씩, 그 주에 배정된 타이틀로 만든다.", cnt:"스케줄 기준 사이클 게임 영상 수."},
+       own:"사이클 동안 각 타이틀 담당자. 숫자는 사이클 영상 수.", pl:"PM 한 명이 주 3개씩, 그 주에 배정된 타이틀로 만든다.", img:"하루 1타이틀 배너, 3장(사이즈 베리 포함). 👤 표시는 그 주 대신 하는 사람. 만든 이미지는 전부 크레보에 기록.", cnt:"스케줄 기준 사이클 게임 영상 수."},
   wkN:n=>`${n}주차`, now:"이번 주", total:"게임 영상 수", edit:"✎ 일정 수정", save:"저장", cancel:"취소", addRow:"+ 추가", addWeek:"+ 주", del:"삭제", note:"메모",
   pw:"관리자 비밀번호:", saved:"저장됨 — 새 일정이 바로 적용됩니다.", saving:"저장 중…", err:e=>`오류: ${e}`, src:l=>l?"툴에서 수정한 일정":"저장본 data/vn_schedule.json", perWk:q=>`주 ${q}개`, zero:"게임 영상 수에 안 셈",
-  roles:{creator:"크리에이터",ai:"AI 크리에이터",etc:"ETC",youtube:"유튜브",hypereels:"하입릴스",social:"소셜 마케팅",image:"이미지",crm:"CRM"}, video:"영상", game:"게임", pm:"PM"}};
+  roles:{creator:"크리에이터",ai:"AI 크리에이터",etc:"ETC",youtube:"유튜브",hypereels:"하입릴스",social:"소셜 마케팅",image:"이미지",crm:"CRM"}, video:"영상", game:"게임", pm:"PM",
+  days:["월","화","수","목","금"], imgBy:"대신 하는 사람 (비우면 본인)", instead:n=>`${n} 대신`, bannerGames:(g,n)=>`사이클 배너 타이틀: ${g}개 · ${n}일 (${n*3}장)`}};
 const VT=()=>VNS_TXT[LANG]||VNS_TXT.en;
 const vnsMon=d=>{ const x=new Date(d); x.setHours(0,0,0,0); x.setDate(x.getDate()-((x.getDay()+6)%7)); return x; };
 const vnsWeeks=()=>VNS?VNS.weeks.map(w=>new Date(w+"T00:00:00")):[];
@@ -3239,8 +3257,8 @@ function vnsCell(name,d){
   if(!VNS||!d) return null;
   const ws=vnsWeeks(), m=vnsMon(d).getTime(), wi=ws.findIndex(x=>x.getTime()===m); if(wi<0) return null;
   const r=VNS.rows.find(x=>x.name.toLowerCase()===String(name).toLowerCase()); if(!r) return {role:"",game:"",q:null};
-  const game=(r.cells[wi]||"").trim(), counted=VNS_COUNTED.includes(r.role)&&!VNS_ZERO.test(game);
-  return {role:r.role, game, q:counted?(+VNS.quota[r.role]||0):0};
+  const game=(r.cells[wi]||"").trim();
+  return {role:r.role, game, q:vnsQ(VNS,r.role,game)};
 }
 // Chỉ tiêu theo lịch VN (null = tuần ngoài chu kỳ hoặc người không có trong lịch → dùng cách tính cũ)
 function vnsQuota(name,d){ const c=vnsCell(name,d); return c&&c.q!==null?c.q:null; }
@@ -3253,10 +3271,10 @@ function applyVNS(){
   ws.forEach(d=>{ const k=`${d.getMonth()+1}/${d.getDate()}`; if(!keys.has(k)){ SCHEDULE.cols.push({key:k,start:d}); keys.add(k); } });
   SCHEDULE.cols.sort((a,b)=>a.start-b.start);
   SCHEDULE.people.forEach(p=>{ if(p.pmBy) Object.keys(p.pmBy).forEach(k=>{ const c=SCHEDULE.cols.find(x=>x.key===k); if(c&&c.start>=start) delete p.pmBy[k]; }); });
-  VNS.rows.filter(r=>VNS_COUNTED.includes(r.role)).forEach(r=>{
+  VNS.rows.filter(r=>VNS_COUNTED.includes(r.role)||vnsHasGame(VNS,r)).forEach(r=>{
     let per=SCHEDULE.people.find(x=>x.name.toLowerCase()===r.name.toLowerCase());
     if(!per){ per={name:r.name, byDate:{}, ytBy:{}}; SCHEDULE.people.push(per); }
-    ws.forEach((d,i)=>{ const g=(r.cells[i]||"").trim(); per.byDate[`${d.getMonth()+1}/${d.getDate()}`]=VNS_ZERO.test(g)?"":g; });
+    ws.forEach((d,i)=>{ const g=(r.cells[i]||"").trim(); per.byDate[`${d.getMonth()+1}/${d.getDate()}`]=vnsQ(VNS,r.role,g)?g:""; });
   });
 }
 async function loadVNS(){
@@ -3269,9 +3287,9 @@ const vnsFmt=d=>`${d.getMonth()+1}/${d.getDate()}`;
 // số video mỗi game trong chu kỳ + người phụ trách (theo vai trò)
 function vnsByGame(D){
   const g={};
-  D.rows.forEach(r=>{ if(!VNS_COUNTED.includes(r.role)||!vnsTeamOk(r.role)) return;
-    r.cells.forEach(c=>{ c=(c||"").trim(); if(VNS_ZERO.test(c)) return; const k=r.role==="etc"?"ETC":c;
-      const x=g[k]=g[k]||{n:0,cr:new Set(),ai:new Set()}; x.n+=+D.quota[r.role]||0; (r.role==="ai"?x.ai:x.cr).add(r.name); }); });
+  D.rows.forEach(r=>{ if(!vnsTeamOk(r.role)) return;
+    r.cells.forEach(c=>{ c=(c||"").trim(); const q=vnsQ(D,r.role,c); if(!q) return; const k=r.role==="etc"?"ETC":c;
+      const x=g[k]=g[k]||{n:0,cr:new Set(),ai:new Set()}; x.n+=q; (r.role==="ai"?x.ai:x.cr).add(r.name); }); });
   return Object.entries(g).sort((a,b)=>b[1].n-a[1].n||a[0].localeCompare(b[0]));
 }
 function renderVNS(){
@@ -3283,9 +3301,9 @@ function renderVNS(){
   document.getElementById("vns-title").textContent=L.title;
   document.getElementById("vns-cycle").textContent=ws.length?L.cycle(vnsFmt(ws[0]),vnsFmt(end)):"";
   document.getElementById("vns-src").textContent=L.src(VNS_LIVE);
-  if(VNS_TEAM==="ai"&&VNS_TAB==="pl") VNS_TAB="vid";
+  if(VNS_TEAM==="ai"&&(VNS_TAB==="pl"||VNS_TAB==="img")) VNS_TAB="vid";
   document.getElementById("vns-team").innerHTML=Object.entries(L.teams).map(([k,t])=>`<button type="button" data-tm="${k}" aria-pressed="${k===VNS_TEAM}">${escH(t)}</button>`).join("");
-  document.getElementById("vns-tabs").innerHTML=Object.entries(L.tabs).filter(([k])=>!(k==="pl"&&VNS_TEAM==="ai")).map(([k,t])=>`<button type="button" role="tab" data-t="${k}" aria-selected="${k===VNS_TAB}">${escH(t)}</button>`).join("");
+  document.getElementById("vns-tabs").innerHTML=Object.entries(L.tabs).filter(([k])=>!((k==="pl"||k==="img")&&VNS_TEAM==="ai")).map(([k,t])=>`<button type="button" role="tab" data-t="${k}" aria-selected="${k===VNS_TAB}">${escH(t)}</button>`).join("");
   document.getElementById("vns-sub").textContent=L.sub[VNS_TAB];
   const v=document.getElementById("vns-view"), cols=`grid-template-columns:118px repeat(${ws.length},minmax(140px,1fr))${E?" 70px":""}`;
   const heads=`<div class="hd"></div>`+ws.map((d,i)=>`<div class="hd${d.getTime()===now?" now":""}">${escH(L.wkN(i+1))}<small>${vnsFmt(d)}~</small>${d.getTime()===now?`<em>${escH(L.now)}</em>`:""}</div>`).join("")+(E?`<div class="hd"><button type="button" class="vns-mini" data-vn="addwk">${escH(L.addWeek)}</button></div>`:"");
@@ -3293,6 +3311,7 @@ function renderVNS(){
     const isNow=ws[wi]&&ws[wi].getTime()===now, col=role==="etc"?VNS_COLORS.ETC:vnsColor(g);
     if(E) return `<div class="cell edit${isNow?" now":""}" style="--c:${VNS_ZERO.test(g)?"var(--line)":col}"><input list="vns-gamelist" data-vn="${kind}" data-r="${ri}" data-w="${wi}" value="${escH(g)}">${kind==="cell"?`<input class="note" data-vn="note" data-r="${ri}" data-w="${wi}" value="${escH(note||"")}" placeholder="${escH(L.note)}">`:""}</div>`;
     if(VNS_ZERO.test(g)) return `<div class="cell off${isNow?" now":""}">${escH(g||"—")}</div>`;
+    if(VNS_NONGAME.test(g)&&VNS_COUNTED.includes(role)) return `<div class="cell off sw${isNow?" now":""}"><span>${escH(g)}</span>${note?`<small class="note">${escH(note)}</small>`:""}</div>`;
     return `<div class="cell${isNow?" now":""}" style="--c:${col}"><span>${escH(g)}</span>${note?`<small class="note">${escH(note)}</small>`:""}</div>`;
   };
   if(VNS_TAB==="vid"){
@@ -3308,7 +3327,7 @@ function renderVNS(){
         if(E) h+=`<div><button type="button" class="vns-mini del" data-vn="del" data-r="${ri}" title="${escH(L.del)}">✕</button></div>`;
       });
     });
-    const tot=ws.map((_,wi)=>D.rows.reduce((s,r)=>s+(VNS_COUNTED.includes(r.role)&&vnsTeamOk(r.role)&&!VNS_ZERO.test(r.cells[wi]||"")?(+D.quota[r.role]||0):0),0));
+    const tot=ws.map((_,wi)=>D.rows.reduce((s,r)=>s+(vnsTeamOk(r.role)?vnsQ(D,r.role,r.cells[wi]):0),0));
     h+=`<div class="nm tot">${escH(L.total)}</div>`+tot.map(t=>`<div class="tot">${t}</div>`).join("")+(E?"<div></div>":"");
     v.innerHTML=h+`</div>`;
   } else if(VNS_TAB==="pl"){
@@ -3317,6 +3336,19 @@ function renderVNS(){
       return E?`<div class="cell edit"><input data-vn="pl" data-r="${pi}" data-w="${wi}" value="${escH(g)}"></div>`
               :`<div class="cell pl${ws[wi].getTime()===now?" now":""}">${g.split(/\s*·\s*/).filter(Boolean).map(x=>`<span class="chip" style="--c:${vnsColor(x)}">${escH(x)}</span>`).join("")}</div>`; }).join("")+(E?"<div></div>":""); });
     v.innerHTML=h+`</div>`;
+  } else if(VNS_TAB==="img"){
+    const days=L.days, imgs=D.images||[], cnt={};
+    let h=`<div class="vns-grid" style="${cols}">${heads}`;
+    imgs.forEach((im,ii)=>{ h+=`<div class="nm">${escH(im.name)}</div>`+ws.map((_,wi)=>{ const gs=(im.days||[])[wi]||[], by=((im.by||[])[wi]||"").trim();
+      gs.forEach(g=>{ if(g) cnt[g]=(cnt[g]||0)+1; });
+      if(E) return `<div class="cell edit"><input data-vn="img" data-r="${ii}" data-w="${wi}" value="${escH(gs.join(" · "))}"><input class="note" data-vn="imgby" data-r="${ii}" data-w="${wi}" value="${escH(by)}" placeholder="${escH(L.imgBy)}"></div>`;
+      return `<div class="cell pl img${ws[wi].getTime()===now?" now":""}">${by?`<div class="by">👤 ${escH(by)} <small>${escH(L.instead(im.name))}</small></div>`:""}`+
+        gs.map((g,di)=>g?`<div class="day"><i>${escH(days[di]||"")}</i><span class="chip" style="--c:${vnsColor(g)}">${escH(g)}</span></div>`:"").join("")+`</div>`; }).join("")+(E?"<div></div>":""); });
+    h+=`</div>`;
+    const list=Object.entries(cnt).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+    h+=`<h3 class="vns-h3">${escH(L.bannerGames(list.length, list.reduce((s,[,n])=>s+n,0)))}</h3><div class="vns-banner">`+
+      list.map(([g,n])=>`<span class="chip" style="--c:${vnsColor(g)}">${escH(g)} <b>×${n}</b></span>`).join("")+`</div>`;
+    v.innerHTML=h;
   } else if(VNS_TAB==="own"){
     v.innerHTML=`<div class="vns-cards">`+vnsByGame(D).map(([g,x])=>`<div class="vcard" style="--c:${vnsColor(g)}"><div class="ct"><span class="dot"></span>${escH(g)}</div>`+
       (x.cr.size?`<div class="pr"><i>${escH(g==="ETC"?L.roles.etc:L.roles.creator)}</i><span>${escH([...x.cr].join(" · "))}</span></div>`:"")+
@@ -3352,6 +3384,8 @@ vnsView.addEventListener("input",e=>{
   else if(el.dataset.vn==="cell") VNS_EDIT.rows[ri].cells[wi]=el.value;
   else if(el.dataset.vn==="note") VNS_EDIT.rows[ri].notes[wi]=el.value;
   else if(el.dataset.vn==="pl") VNS_EDIT.playable[ri].cells[wi]=el.value;
+  else if(el.dataset.vn==="img"){ const im=VNS_EDIT.images[ri]; im.days=im.days||[]; im.days[wi]=el.value.split(/\s*·\s*|\s*,\s*/).filter(Boolean); }
+  else if(el.dataset.vn==="imgby"){ const im=VNS_EDIT.images[ri]; im.by=im.by||[]; im.by[wi]=el.value; }
 });
 vnsView.addEventListener("change",e=>{
   const el=e.target.closest("[data-vn]"); if(!el||!VNS_EDIT) return;
@@ -3365,7 +3399,7 @@ vnsView.addEventListener("click",e=>{
   if(b.dataset.vn==="addwk"){
     const last=new Date(VNS_EDIT.weeks[VNS_EDIT.weeks.length-1]+"T00:00:00"); last.setDate(last.getDate()+7);
     VNS_EDIT.weeks.push(`${last.getFullYear()}-${String(last.getMonth()+1).padStart(2,"0")}-${String(last.getDate()).padStart(2,"0")}`);
-    VNS_EDIT.rows.forEach(r=>r.cells.push("")); (VNS_EDIT.playable||[]).forEach(p=>(p.cells=p.cells||[]).push(""));
+    VNS_EDIT.rows.forEach(r=>r.cells.push("")); (VNS_EDIT.playable||[]).forEach(p=>(p.cells=p.cells||[]).push("")); (VNS_EDIT.images||[]).forEach(im=>{ (im.days=im.days||[]).push([]); (im.by=im.by||[]).push(""); });
   }
   renderVNS();
 });
@@ -3880,7 +3914,7 @@ function monthProjection(t){
   for(let j=1;slots.length<total;j++) slots.push(WEEKS.length-1+j);
   // người đang trong đội: có task ở 1 trong 3 kỳ gần nhất (tuần đặc biệt có người không được giao task vẫn tính)
   const names=[...new Set([0,1,2].flatMap(d=>WEEKS.length-1-d>=0?roster(t,WEEKS.length-1-d).map(r=>r.name):[]))];
-  if(VNS) VNS.rows.filter(r=>VNS_COUNTED.includes(r.role)).forEach(r=>{ if(!names.includes(r.name)) names.push(r.name); });   // + AI creator, người mới trong lịch VN
+  if(VNS) VNS.rows.filter(r=>VNS_COUNTED.includes(r.role)||vnsHasGame(VNS,r)).forEach(r=>{ if(!names.includes(r.name)) names.push(r.name); });   // + AI creator, người mới trong lịch VN
   const last=WEEKS.length-1, lastSt=periodStart(WEEKS[last].full);
   const kpi=(n,idx)=>{
     // game chỉ tiêu riêng (Hypereels 24): kỳ đã có thì xem Notion/lịch, tuần sau đó xem lịch
