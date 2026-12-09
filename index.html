@@ -1082,7 +1082,7 @@ const I18N={
   leaveNote:ls=>`${ls.length} creator nghỉ phép ${ls.map(l=>l.days).join("/")} ngày nên số lượng giảm (${ls.map(l=>`${l.name}: ${(l.note.vi||"").toLowerCase()}, còn ${l.support||l.quota} video`).join("; ")})`,
   adjBack:(n,b)=>`Tuần trước ${n?n+" ":"nghỉ "}nên chỉ tiêu giảm ${b} video mỗi người; tuần này chỉ tiêu trở lại bình thường nên số lượng tăng`,
   paused:"Tạm dừng — chỉ tiêu tuần này = 0:",
-  adjNote:(n,b,e)=>`${n} nên chỉ tiêu ${b<0?"giảm":"tăng"} ${Math.abs(b)} video mỗi người${e?" (kể cả vai trò ETC)":""}`,
+  adjNote:(n,b,e)=>`${n} nên chỉ tiêu ${b<0?"giảm":"tăng"} ${Math.abs(b)} video mỗi người${!e?"":e===b?" (kể cả vai trò ETC)":`, vai trò ETC ${e<0?"giảm":"tăng"} ${Math.abs(e)}`}`,
   mergedNote:(b,e)=>b>0
     ?`Kỳ gộp nhiều tuần vì nghỉ lễ — chỉ tiêu cộng thêm ${b} video mỗi người${e?"":", riêng vai trò ETC giữ nguyên chuẩn riêng"}`
     :`Kỳ nghỉ lễ — chỉ tiêu giảm ${-b} video mỗi người${e?" (kể cả vai trò ETC)":", riêng vai trò ETC giữ nguyên chuẩn riêng"}`,
@@ -1179,7 +1179,7 @@ const I18N={
   leaveNote:ls=>`${ls.length} creator${ls.length>1?"s":""} on leave for ${ls.map(l=>l.days).join("/")} day${ls.length>1||ls[0].days>1?"s":""}, so the count is lower (${ls.map(l=>`${l.name}: ${l.note.en}, ${l.support||l.quota} videos`).join("; ")})`,
   adjBack:(n,b)=>`Last week ${n?n+" ":"had time off "}lowered the target by ${b} videos per person; this week the target is back to normal, so the count is higher`,
   paused:"Paused — target this week = 0:",
-  adjNote:(n,b,e)=>`${n}, so the target is ${b<0?"lowered":"raised"} by ${Math.abs(b)} videos per person${e?" (including the ETC role)":""}`,
+  adjNote:(n,b,e)=>`${n}, so the target is ${b<0?"lowered":"raised"} by ${Math.abs(b)} videos per person${!e?"":e===b?" (including the ETC role)":`, ETC role ${e<0?"lowered":"raised"} by ${Math.abs(e)}`}`,
   mergedNote:(b,e)=>b>0
     ?`Merged period covering a public holiday — target raised by ${b} videos per person${e?"":", except the ETC role which keeps its own standard"}`
     :`Holiday period — target lowered by ${-b} videos per person${e?" (including the ETC role)":", except the ETC role which keeps its own standard"}`,
@@ -1275,7 +1275,7 @@ const I18N={
   leaveNote:ls=>`크리에이터 ${ls.length}명 ${ls.map(l=>l.days).join("/")}일 휴가로 수량 감소 (${ls.map(l=>`${l.name}: ${l.note.ko}, ${l.support||l.quota}개`).join("; ")})`,
   adjBack:(n,b)=>`지난주 ${n?n+" ":"휴무"}로 1인당 목표 ${b}개 감소 → 이번 주 목표 정상화로 수량 증가`,
   paused:"일시 중단 — 이번 주 목표 = 0:",
-  adjNote:(n,b,e)=>`${n} → 1인당 목표 ${Math.abs(b)}개 ${b<0?"감소":"증가"}${e?" (ETC 포함)":""}`,
+  adjNote:(n,b,e)=>`${n} → 1인당 목표 ${Math.abs(b)}개 ${b<0?"감소":"증가"}${!e?"":e===b?" (ETC 포함)":`, ETC ${Math.abs(e)}개 ${e<0?"감소":"증가"}`}`,
   mergedNote:(b,e)=>b>0
     ?`공휴일로 여러 주를 합친 기간 — 1인당 목표 ${b}개 상향${e?"":", 단 ETC 담당자는 자체 기준 유지"}`
     :`휴무 기간 — 1인당 목표 ${-b}개 하향${e?" (ETC 담당자 포함)":", 단 ETC 담당자는 자체 기준 유지"}`,
@@ -3206,6 +3206,8 @@ const EXC_FIXED=[
   {Week:"2026-11-23", Creator:"ALL", Pause:"1", Note:"Test Playable Studio — không làm task video", "Note EN":"Playable Studio test — no video tasks", "Note KO":"Playable Studio 테스트 — 영상 작업 없음"},
   // Tuần 30/11: hết test Playable Studio giữa tuần → chỉ tiêu mỗi người = số video giao trên Notion tuần đó
   {Week:"2026-11-30", Creator:"ALL", "Notion target":"1", Note:"Hết test Playable Studio — chỉ tiêu tuần này theo số video giao trên Notion", "Note EN":"Playable Studio test finished — this week's target follows the videos assigned on Notion", "Note KO":"Playable Studio 테스트 종료 — 이번 주 목표는 Notion 배정 영상 수 기준"},
+  // Tuần 07/12: team bắt đầu tập sử dụng tool AI mới PULSE → số lượng giảm một nửa (8 → 4, ETC 12 → 6)
+  {Week:"2026-12-07", Creator:"ALL", "Team change":"-4", "ETC change":"-6", Note:"Bắt đầu tập sử dụng tool AI mới PULSE — số lượng giảm một nửa (4 video/người, ETC 6)", "Note EN":"Team starts learning the new AI tool PULSE — output halved (4 videos per person, ETC 6)", "Note KO":"새 AI 툴 PULSE 사용 연습 시작 — 수량 절반 (1인 4개, ETC 6개)"},
 ];
 function excRows(list){
   const rows=excRowsOf(list), wk=d=>{ const x=new Date(d); x.setDate(x.getDate()-((x.getDay()+6)%7)); return x.toDateString(); };
@@ -3412,7 +3414,7 @@ function renderHeadline(i){
       ${isOngoing(i)?`<div class="delta note">${T().ongoing}</div>`:""}
       ${pausedAt(i)?`<div class="delta note"><b>${escH(T().paused)}</b> ${escH(weekAdjNote(i))}</div>`:""}
       ${notionAt(i)?`<div class="delta note">${escH(weekAdjNote(i))}</div>`:""}
-      ${bonusAt(i)?`<div class="delta note">${weekAdj(i)?T().adjNote(escH(weekAdjNote(i)),bonusAt(i),bonusEtcAt(i)!==0):T().mergedNote(bonusAt(i),bonusEtcAt(i)!==0)}</div>`:""}
+      ${bonusAt(i)?`<div class="delta note">${weekAdj(i)?T().adjNote(escH(weekAdjNote(i)),bonusAt(i),bonusEtcAt(i)):T().mergedNote(bonusAt(i),bonusEtcAt(i)!==0)}</div>`:""}
       ${leavesAt(i).length?`<div class="delta note">${T().leaveNote(leavesAt(i))}</div>`:""}
     </div>`];
 
@@ -3487,7 +3489,7 @@ function renderReading(i){
       else if(g1&&g0) reasons.push(T().gameWhyStay(name,g1.game,g1.q,arr[i]??0));
     });
     if(bonusAt(prev)<0&&bonusAt(i)>=0) reasons.push(T().adjBack(weekAdjNote(prev)?`<b>${escH(weekAdjNote(prev))}</b>`:"",-bonusAt(prev)));
-    if(bonusAt(i)<0) reasons.push(weekAdj(i)?T().adjNote(`<b>${escH(weekAdjNote(i))}</b>`,bonusAt(i),bonusEtcAt(i)!==0):T().mergedNote(bonusAt(i),bonusEtcAt(i)!==0));
+    if(bonusAt(i)<0) reasons.push(weekAdj(i)?T().adjNote(`<b>${escH(weekAdjNote(i))}</b>`,bonusAt(i),bonusEtcAt(i)):T().mergedNote(bonusAt(i),bonusEtcAt(i)!==0));
     if(leavesAt(i).length) reasons.push(T().leaveNote(leavesAt(i)));
     const reasonLine=reasons.length?`<ul class="why-reasons">${reasons.map(r=>`<li>${r}</li>`).join("")}</ul>`:"";
     const hit1=hitOf(t,i), hit0=hitOf(t,prev);

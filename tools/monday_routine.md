@@ -2,9 +2,8 @@
 
 Lịch tự động "Quét Drive thứ 2 hằng tuần" chạy 7h43 sáng thứ 2 (giờ Việt Nam) và làm theo file này,
 để 8h30 anh Aaron bắt đầu đánh số với số mới nhất. Anh đã cho phép tự tạo PR và merge phần dữ liệu.
-> **Tạm dừng task video tuần 23/11/2026** (team test Playable Studio); tuần 30/11 hết test giữa tuần, chỉ tiêu theo số video giao trên Notion.
-> Từ thứ 2 07/12 làm routine bình thường (có "số tiếp theo" và nhắc gửi ảnh Notion). Dashboard ghi sẵn ở EXC_FIXED trong index.html.
-> nhưng bỏ phần "số tiếp theo" và không nhắc gửi ảnh Notion tuần mới. Dashboard đã ghi chú sẵn (EXC_FIXED trong index.html).
+> **Tạm dừng task video tuần 23/11/2026** (test Playable Studio); 30/11 chỉ tiêu theo Notion; **07/12 tập tool AI PULSE → chỉ tiêu giảm một nửa** (4/người, ETC 6).
+> Các tuần đặc biệt ghi sẵn ở EXC_FIXED trong index.html; tuần mới có thay đổi thì thêm dòng ở đó (hoặc Sheet ngoại lệ).
 
 ## Làm tự động
 
