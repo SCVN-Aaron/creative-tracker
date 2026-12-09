@@ -642,16 +642,6 @@
   .sub-bar i{display:block;height:100%;background:var(--accent);width:0}
   .sub-con{margin-top:16px;padding-top:12px;border-top:1px dashed var(--line)}
   .sub-con.flash{outline:2px solid var(--accent);outline-offset:6px;border-radius:6px;transition:outline-color 1s}
-  .sub-ai{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0 12px;background:color-mix(in srgb,var(--accent) 6%,var(--panel))}
-  .sub-ai-h{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:13px;margin-bottom:8px}
-  .sub-ai-steps{color:var(--ink-2);font-size:12px}
-  .sub-ai-btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-  .sub-ai-sheets{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin:8px 0}
-  .sub-ai-sheets figure{margin:0;border:1px solid var(--line);border-radius:8px;padding:6px;background:var(--panel);font-size:12px}
-  .sub-ai-sheets img{width:100%;display:block;border-radius:4px;margin-bottom:4px}
-  .sub-ai-sheets figcaption{display:flex;justify-content:space-between;gap:6px;align-items:center}
-  .sub-ai-paste{display:block;font-size:12.5px;margin:8px 0 6px}
-  .sub-ai-paste textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;font:inherit;font-size:12.5px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
   .sub-con h3{font-size:14px;margin:0 0 4px}
   .sub-con-t input,.sub-con-t textarea{font:inherit;font-size:12.5px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:5px 7px;width:100%;box-sizing:border-box}
   .sub-con-t textarea{min-height:32px;resize:vertical}
@@ -868,13 +858,6 @@
         <div class="pm-scroll"><table class="sub-table" id="sub-files"></table></div>
         <div class="sub-con" id="sub-con" hidden>
           <h3 id="sub-con-t"></h3><p class="sub-intro" id="sub-con-i"></p>
-          <div class="sub-ai" id="sub-ai">
-            <div class="sub-ai-h"><b id="sub-ai-t"></b><span class="sub-ai-steps" id="sub-ai-s"></span></div>
-            <div class="sub-ai-btns"><button type="button" class="num-btn primary" id="sub-ai-make"></button><button type="button" class="num-btn" id="sub-ai-prompt"></button><button type="button" class="num-btn" id="sub-ai-all" hidden></button><span class="sub-msg" id="sub-ai-msg"></span></div>
-            <div class="sub-ai-sheets" id="sub-ai-sheets"></div>
-            <label class="sub-ai-paste"><span id="sub-ai-pl"></span><textarea id="sub-ai-in" rows="4"></textarea></label>
-            <div class="sub-ai-btns"><button type="button" class="num-btn" id="sub-ai-fill"></button><span class="sub-msg" id="sub-ai-fmsg"></span></div>
-          </div>
           <div class="pm-scroll"><table class="sub-table sub-con-t" id="sub-con-tb"></table></div>
           <div class="sub-con-out">
             <div><div class="sub-con-h"><b id="sub-slack-t"></b><button type="button" class="num-btn" id="sub-slack-cp"></button></div><pre id="sub-slack"></pre></div>
@@ -2784,9 +2767,7 @@ const SUB_TXT={
  vi:{tab:"Nộp video", title:"Nộp video lên Drive",
   con:{title:"Thông tin Crebo · Slack (bắt buộc)", intro:"Mỗi số creative ghi Concept Name (tên concept, vd. Playable 002 / Bear Attack (Winter)) và Concept Media (1 dòng: điểm nhấn chính của video, vd. Boss - Weapon Added - Stacking ON). Concept Name để trống = giống dòng trên. Script: lời TTS / UGC nếu có. Tool tự soạn tin Slack và dòng dán vào Crebo.",
    cols:["Số","Concept Name","Concept Media","Script (TTS / UGC)"], name:"vd. Playable 002", media:"vd. Boss - Weapon Added - Stacking ON", script:"lời TTS / UGC (không bắt buộc)",
-   slack:"Tin nhắn Slack", crebo:"Dán vào Crebo (Concept Name · Concept Media · Script)", copy:"Copy", copied:"Đã copy ✓", after:"Copy tin Slack và dòng Crebo bên dưới để đăng luôn.", need:n=>`Còn ${n} số creative chưa ghi Concept Name / Concept Media.`,
-   ai:{title:"Nhờ Claude soạn", steps:"① Tạo ảnh ghép → ② Copy prompt → ③ dán prompt + kéo ảnh vào Claude của bạn → ④ dán kết quả vào ô dưới", make:"① Tạo ảnh ghép khung hình", making:(i,n)=>`Đang cắt khung hình ${i}/${n}…`, made:n=>`Đã tạo ${n} ảnh ghép — tải về rồi kéo vào Claude.`,
-    prompt:"② Copy prompt cho Claude", all:"Tải tất cả ảnh", dl:"Tải", paste:"④ Dán câu trả lời của Claude vào đây:", fill:"Điền vào bảng", filled:n=>`Đã điền ${n} số — đọc lại rồi sửa nếu cần.`, none:"Không thấy dòng nào dạng: 90528 | Concept Name | Concept Media", copied:"Đã copy prompt ✓", fail:"Không đọc được video này để cắt khung hình."}},
+   slack:"Tin nhắn Slack", crebo:"Dán vào Crebo (Concept Name · Concept Media · Script)", copy:"Copy", copied:"Đã copy ✓", after:"Copy tin Slack và dòng Crebo bên dưới để đăng luôn.", need:n=>`Còn ${n} số creative chưa ghi Concept Name / Concept Media.`},
   intro:"Video được duyệt sẽ vào thư mục game trên Drive VN, rồi tự chép sang thư mục \"VN 제작\" của game trên Drive Hàn. Chọn tên, game và task rồi kéo thả tất cả video của tuần vào đây (cả 3 khổ 1920x1080 / 1080x1080 / 1080x1920, hoặc kéo nguyên thư mục) — không cần đổi tên file, không cần đăng nhập. Các file trùng tên gốc được gom thành 1 creative. Tool tự đọc khổ, thời lượng, gán số creative theo task Notion và đặt tên chuẩn. Video vào Drive sau khi admin duyệt. Quy định: mỗi file ≤ 100 MB, đúng khổ 1920x1080 / 1080x1080 / 1080x1920, dài tối đa 1 phút.",
   creator:"Creator", game:"Game", task:"Task (Notion)", lang:"Ngôn ngữ", pick:"— chọn —", sug:"(số đề xuất — Notion chưa ghi số)", noTask:"Chưa có task Notion — tự nhập số",
   folder:"Thư mục Drive:", noFolder:"Game này chưa có thư mục VN trên Drive — admin sẽ chọn thư mục khi duyệt.",
@@ -2809,9 +2790,7 @@ const SUB_TXT={
  en:{tab:"Submit", title:"Submit videos to Drive",
   con:{title:"Crebo · Slack info (required)", intro:"For each creative number write the Concept Name (e.g. Playable 002 / Bear Attack (Winter)) and the Concept Media (one line: the key point of the video, e.g. Boss - Weapon Added - Stacking ON). An empty Concept Name = same as the row above. Script: TTS / UGC lines if any. The tool writes the Slack message and the Crebo rows for you.",
    cols:["No.","Concept Name","Concept Media","Script (TTS / UGC)"], name:"e.g. Playable 002", media:"e.g. Boss - Weapon Added - Stacking ON", script:"TTS / UGC script (optional)",
-   slack:"Slack message", crebo:"Paste into Crebo (Concept Name · Concept Media · Script)", copy:"Copy", copied:"Copied ✓", after:"Copy the Slack message and Crebo rows below to post them now.", need:n=>`${n} creative number(s) still need a Concept Name / Concept Media.`,
-   ai:{title:"Ask Claude to write it", steps:"① Make frame sheets → ② Copy the prompt → ③ paste the prompt + drop the images into your Claude → ④ paste the answer below", make:"① Make frame sheets", making:(i,n)=>`Grabbing frames ${i}/${n}…`, made:n=>`${n} frame sheet(s) ready — download them and drop them into Claude.`,
-    prompt:"② Copy prompt for Claude", all:"Download all images", dl:"Download", paste:"④ Paste Claude's answer here:", fill:"Fill the table", filled:n=>`Filled ${n} number(s) — read them over and fix if needed.`, none:"No lines like: 90528 | Concept Name | Concept Media", copied:"Prompt copied ✓", fail:"Couldn't read this video to grab frames."}},
+   slack:"Slack message", crebo:"Paste into Crebo (Concept Name · Concept Media · Script)", copy:"Copy", copied:"Copied ✓", after:"Copy the Slack message and Crebo rows below to post them now.", need:n=>`${n} creative number(s) still need a Concept Name / Concept Media.`},
   intro:"Approved videos go into the game's folder on the VN Drive, then are copied automatically into the game's \"VN 제작\" folder on the Korea Drive. Pick your name, game and task, then drop all of the week's videos here (all 3 sizes 1920x1080 / 1080x1080 / 1080x1920, or a whole folder) — no renaming, no sign-in. Files with the same base name are grouped as one creative. The tool reads size and duration, assigns creative numbers from the Notion task and names the files. Videos go into Drive once the admin approves them. Rules: each file ≤ 100 MB, size 1920x1080 / 1080x1080 / 1080x1920, at most 1 minute long.",
   creator:"Creator", game:"Game", task:"Task (Notion)", lang:"Language", pick:"— select —", sug:"(suggested — no numbers on Notion yet)", noTask:"No Notion task — type the numbers",
   folder:"Drive folder:", noFolder:"This game has no VN folder on Drive yet — the admin picks one when approving.",
@@ -2834,9 +2813,7 @@ const SUB_TXT={
  ko:{tab:"영상 제출", title:"드라이브에 영상 제출",
   con:{title:"크레보 · 슬랙 정보 (필수)", intro:"크리에이티브 번호마다 Concept Name(예: Playable 002 / Bear Attack (Winter))과 Concept Media(한 줄: 영상의 핵심 포인트, 예: Boss - Weapon Added - Stacking ON)를 적는다. Concept Name을 비우면 윗줄과 같음. Script: TTS / UGC 대본(있으면). 툴이 슬랙 메시지와 크레보 행을 만들어 준다.",
    cols:["번호","Concept Name","Concept Media","Script (TTS / UGC)"], name:"예: Playable 002", media:"예: Boss - Weapon Added - Stacking ON", script:"TTS / UGC 대본 (선택)",
-   slack:"슬랙 메시지", crebo:"크레보에 붙여넣기 (Concept Name · Concept Media · Script)", copy:"복사", copied:"복사됨 ✓", after:"아래 슬랙 메시지와 크레보 행을 복사해 바로 올리세요.", need:n=>`Concept Name / Concept Media가 빠진 번호 ${n}개.`,
-   ai:{title:"Claude에게 작성 맡기기", steps:"① 프레임 이미지 만들기 → ② 프롬프트 복사 → ③ 내 Claude에 프롬프트 붙여넣고 이미지 첨부 → ④ 답을 아래에 붙여넣기", make:"① 프레임 이미지 만들기", making:(i,n)=>`프레임 추출 중 ${i}/${n}…`, made:n=>`프레임 이미지 ${n}개 완료 — 다운로드해서 Claude에 첨부.`,
-    prompt:"② Claude용 프롬프트 복사", all:"이미지 모두 다운로드", dl:"다운로드", paste:"④ Claude 답변 붙여넣기:", fill:"표에 채우기", filled:n=>`${n}개 번호 채움 — 확인 후 수정.`, none:"'90528 | Concept Name | Concept Media' 형식의 줄이 없음", copied:"프롬프트 복사됨 ✓", fail:"이 영상에서 프레임을 뽑을 수 없음."}},
+   slack:"슬랙 메시지", crebo:"크레보에 붙여넣기 (Concept Name · Concept Media · Script)", copy:"복사", copied:"복사됨 ✓", after:"아래 슬랙 메시지와 크레보 행을 복사해 바로 올리세요.", need:n=>`Concept Name / Concept Media가 빠진 번호 ${n}개.`},
   intro:"승인된 영상은 VN 드라이브의 게임 폴더에 저장되고, 한국 드라이브의 게임 \"VN 제작\" 폴더로 자동 복사됩니다. 이름, 게임, 태스크를 고른 뒤 그 주의 영상을 모두 끌어다 놓으세요 (3개 사이즈 1920x1080 / 1080x1080 / 1080x1920, 폴더째 가능) — 파일명 변경·로그인 필요 없음. 기본 이름이 같은 파일은 하나의 크리에이티브로 묶입니다. 툴이 사이즈와 길이를 읽고 Notion 태스크의 크리에이티브 번호를 붙여 이름을 정합니다. 관리자가 승인하면 드라이브에 올라갑니다. 규칙: 파일당 100MB 이하, 1920x1080 / 1080x1080 / 1080x1920, 최대 1분.",
   creator:"크리에이터", game:"게임", task:"태스크 (Notion)", lang:"언어", pick:"— 선택 —", sug:"(추천 번호 — Notion에 번호 없음)", noTask:"Notion 태스크 없음 — 번호 직접 입력",
   folder:"드라이브 폴더:", noFolder:"이 게임은 아직 드라이브에 VN 폴더가 없습니다 — 승인할 때 관리자가 폴더를 정합니다.",
@@ -3097,7 +3074,7 @@ function renderSubCon(){
       `<tr><td><b>${escH(r.n)}</b></td><td><input data-con="name" data-n="${r.n}" value="${escH(r.own)}" placeholder="${escH(i&&rows[i-1].name?rows[i-1].name:L.name)}"></td>`+
       `<td><input data-con="media" data-n="${r.n}" value="${escH(r.media)}" placeholder="${escH(L.media)}"></td>`+
       `<td><textarea data-con="script" data-n="${r.n}" rows="1" placeholder="${escH(L.script)}">${escH(r.script)}</textarea></td></tr>`).join("")+`</tbody>`; }
-  subConPreview(); renderSubAi();
+  subConPreview();
 }
 function subConPreview(){
   const rows=subConRows();
@@ -3110,74 +3087,6 @@ document.getElementById("sub-con-tb").addEventListener("input",e=>{ const el=e.t
   const k=subConKey(el.dataset.n); SUB_CON[k]=Object.assign(SUB_CON[k]||{}, {[el.dataset.con]:el.value}); subConSave(); subConPreview(); renderSubSend(); });
 ["slack","crebo"].forEach(w=>document.getElementById(`sub-${w}-cp`).addEventListener("click",async e=>{
   const t=w==="slack"?subSlackText():subCreboText(); try{ await navigator.clipboard.writeText(t); e.target.textContent=ST().con.copied; setTimeout(()=>e.target.textContent=ST().con.copy,1500); }catch(err){} }));
-// ---- gói gửi Claude: ảnh ghép khung hình + prompt; creator dùng Claude của mình rồi dán kết quả lại
-let SUB_SHEETS={};   // số creative → {url, name}
-function subSheetFile(n){ const fs=SUB_FILES.filter(f=>String(+f.num)===n&&f.w&&!f.bad);
-  return fs.find(f=>subOrient(f)==="16x9")||fs.find(f=>subOrient(f)==="9x16")||fs[0]; }
-function subFrames(f,n){   // 8 khung hình đều nhau → 1 ảnh JPEG có nhãn thời gian
-  return new Promise((res,rej)=>{
-    const v=document.createElement("video"), u=URL.createObjectURL(f.file), K=8, land=f.w>=f.h;
-    const fw=land?480:270, fh=Math.round(fw*f.h/f.w), cols=land?4:8, rows=Math.ceil(K/cols), top=34;
-    const c=document.createElement("canvas"); c.width=cols*fw; c.height=top+rows*fh; const x=c.getContext("2d");
-    x.fillStyle="#111"; x.fillRect(0,0,c.width,c.height); x.fillStyle="#fff"; x.font="bold 20px sans-serif";
-    x.fillText(`${n} · ${SUB_GAME} · ${f.w}x${f.h} · ${Math.round(f.dur)}s`,10,24);
-    let i=0; const fail=()=>{ URL.revokeObjectURL(u); rej(new Error("frames")); };
-    const next=()=>{ if(i>=K){ URL.revokeObjectURL(u); c.toBlob(b=>b?res(b):rej(new Error("blob")),"image/jpeg",0.85); return; }
-      v.currentTime=Math.min(f.dur-0.05,(i+0.5)*f.dur/K); };
-    v.onseeked=()=>{ const cx=(i%cols)*fw, cy=top+Math.floor(i/cols)*fh; x.drawImage(v,cx,cy,fw,fh);
-      x.fillStyle="rgba(0,0,0,.6)"; x.fillRect(cx,cy,64,24); x.fillStyle="#fff"; x.font="bold 15px sans-serif"; x.fillText(v.currentTime.toFixed(1)+"s",cx+6,cy+17); i++; next(); };
-    v.onerror=fail; v.muted=true; v.preload="auto"; v.onloadeddata=()=>next(); setTimeout(()=>{ if(i<K) fail(); },60000); v.src=u;
-  });
-}
-async function subMakeSheets(){
-  const L=ST().con.ai, nums=subConRows().map(r=>r.n), msg=document.getElementById("sub-ai-msg"); let ok=0;
-  for(let k=0;k<nums.length;k++){ const n=nums[k], f=subSheetFile(n); if(!f) continue; msg.textContent=L.making(k+1,nums.length);
-    try{ const b=await subFrames(f,n); if(SUB_SHEETS[n]) URL.revokeObjectURL(SUB_SHEETS[n].url);
-      SUB_SHEETS[n]={url:URL.createObjectURL(b), name:`${n}_${subCode(SUB_GAME)}_frames.jpg`}; ok++; }
-    catch(e){ SUB_SHEETS[n]={err:true}; } renderSubAi(); }
-  msg.textContent=L.made(ok);
-}
-function subPrompt(){
-  const rows=subConRows(), it=subIter();
-  return `You are helping a mobile game UA creative team write tracking notes for ad videos.
-Game: ${SUB_GAME}
-Iteration: ${it}
-I attached ${rows.length} image(s). Each image is a contact sheet of 8 frames (left→right, top→bottom, with timestamps) from ONE video; the creative number is written at the top-left.
-
-For each creative number write:
-1. CONCEPT NAME — the name of the concept / theme (short, Title Case). Videos that share the same idea get the same name, with a variant in brackets when needed. Examples: "Playable 002", "High-Efficiency Berry", "Bear Attack (Winter)".
-2. CONCEPT MEDIA — ONE line summarizing the composition: the key point or feature emphasized in the video, written as short parts joined with " - " or " + ". Examples: "Boss - Weapon Added - Stacking ON", "Slime - Weapon Uppercut - Boss - Expansion - TTS + Clickable", "Fail Intro + 050", "Danger Intro Short + AI Hook", "Upgrade Focus Short".
-Use English, keep game terms as they appear on screen, read on-screen text and hooks, do not invent things that are not visible.
-
-Answer ONLY with one line per creative, exactly in this format, nothing else:
-${rows.map(r=>`${r.n} | <Concept Name> | <Concept Media>`).join("\n")}${rows.some(r=>r.name||r.media)?`
-
-Already written by the creator (keep them unless clearly wrong):
-`+rows.filter(r=>r.name||r.media).map(r=>`${r.n} | ${r.name} | ${r.media}`).join("\n"):""}`;
-}
-function subAiFill(){
-  const L=ST().con.ai, t=document.getElementById("sub-ai-in").value, nums=new Set(subConRows().map(r=>r.n)); let n=0;
-  t.split(/\n/).forEach(line=>{ const m=line.replace(/^[\s*\-•`]+/,"").match(/^(\d{4,6})\s*[|:–-]\s*([^|]+?)\s*\|\s*(.+?)\s*`?$/); if(!m) return;
-    const num=String(+m[1]); if(!nums.has(num)) return; const k=subConKey(num);
-    SUB_CON[k]=Object.assign(SUB_CON[k]||{}, {name:m[2].trim(), media:m[3].trim()}); n++; });
-  subConSave(); SUB_CON_SIG=""; renderSubCon(); renderSubSend();
-  document.getElementById("sub-ai-fmsg").textContent=n?L.filled(n):L.none;
-}
-function renderSubAi(){
-  const L=ST().con.ai, rows=subConRows();
-  document.getElementById("sub-ai-t").textContent=L.title; document.getElementById("sub-ai-s").textContent=L.steps;
-  document.getElementById("sub-ai-make").textContent=L.make; document.getElementById("sub-ai-prompt").textContent=L.prompt;
-  document.getElementById("sub-ai-pl").textContent=L.paste; document.getElementById("sub-ai-fill").textContent=L.fill;
-  const have=rows.filter(r=>SUB_SHEETS[r.n]&&SUB_SHEETS[r.n].url), all=document.getElementById("sub-ai-all"); all.textContent=L.all; all.hidden=have.length<2;
-  document.getElementById("sub-ai-sheets").innerHTML=rows.filter(r=>SUB_SHEETS[r.n]).map(r=>{ const sh=SUB_SHEETS[r.n];
-    return sh.err?`<figure><figcaption><b>${escH(r.n)}</b><span class="bad">${escH(L.fail)}</span></figcaption></figure>`
-      :`<figure><img src="${sh.url}" alt="${escH(r.n)}"><figcaption><b>${escH(r.n)}</b><a href="${sh.url}" download="${escH(sh.name)}">${escH(L.dl)}</a></figcaption></figure>`; }).join("");
-}
-document.getElementById("sub-ai-make").addEventListener("click",async e=>{ e.target.disabled=true; try{ await subMakeSheets(); }finally{ e.target.disabled=false; } });
-document.getElementById("sub-ai-prompt").addEventListener("click",async e=>{ try{ await navigator.clipboard.writeText(subPrompt()); document.getElementById("sub-ai-msg").textContent=ST().con.ai.copied; }catch(err){} });
-document.getElementById("sub-ai-all").addEventListener("click",()=>{ subConRows().forEach((r,i)=>{ const sh=SUB_SHEETS[r.n]; if(!sh||!sh.url) return;
-  setTimeout(()=>{ const a=document.createElement("a"); a.href=sh.url; a.download=sh.name; document.body.appendChild(a); a.click(); a.remove(); },i*300); }); });
-document.getElementById("sub-ai-fill").addEventListener("click",subAiFill);
 function wkLabelOf(p){ const d=periodStart(p); return d?`${String(d.getDate()).padStart(2,"0")}/${String(d.getMonth()+1).padStart(2,"0")}`:p; }
 function renderSubSend(){
   const L=ST(), ready=SUB_FILES.filter(f=>!f.st&&f.w&&!subIssue(f)), miss=subConMissing().filter(n=>ready.some(f=>String(+f.num)===n));
