@@ -3278,9 +3278,12 @@ function applyVNS(){
   });
 }
 async function loadVNS(){
-  let d=null;
-  if(SUB_API){ try{ const r=await fetch(SUB_API+"?action=vns",{cache:"no-store"}); const j=await r.json(); if(j.ok&&j.data&&j.data.weeks){ d=j.data; VNS_LIVE=true; } }catch(e){} }
-  if(!d){ try{ const r=await fetch("data/vn_schedule.json",{cache:"no-store"}); if(r.ok){ d=await r.json(); VNS_LIVE=false; } }catch(e){} }
+  // lấy cả bản lưu trên tool (Apps Script) và bản trong repo; dùng bản có "updated" mới hơn
+  let live=null, file=null, d=null;
+  const pf=fetch("data/vn_schedule.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null);
+  if(SUB_API){ try{ const r=await fetch(SUB_API+"?action=vns",{cache:"no-store"}); const j=await r.json(); if(j.ok&&j.data&&j.data.weeks) live=j.data; }catch(e){} }
+  file=await pf;
+  if(live&&(!file||String(live.updated||"")>String(file.updated||""))){ d=live; VNS_LIVE=true; } else if(file){ d=file; VNS_LIVE=false; }
   if(d&&d.weeks&&d.rows){ VNS=d; applyVNS(); if(typeof repaint==="function") repaint(); }
 }
 const vnsFmt=d=>`${d.getMonth()+1}/${d.getDate()}`;
@@ -3413,7 +3416,7 @@ vnsView.addEventListener("click",e=>{
 });
 document.getElementById("vns-save").addEventListener("click",async e=>{
   const L=VT(), msg=document.getElementById("vns-msg");
-  VNS_EDIT.rows=VNS_EDIT.rows.filter(r=>r.name.trim()); VNS_EDIT.rows.forEach(r=>{ r.name=r.name.trim(); if(!(r.notes||[]).some(Boolean)) delete r.notes; });
+  VNS_EDIT.updated=new Date().toISOString(); VNS_EDIT.rows=VNS_EDIT.rows.filter(r=>r.name.trim()); VNS_EDIT.rows.forEach(r=>{ r.name=r.name.trim(); if(!(r.notes||[]).some(Boolean)) delete r.notes; });
   e.target.disabled=true; msg.textContent=L.saving;
   try{ await subPost({action:"vnsSave", pw:SUB_PW, data:VNS_EDIT}); VNS=VNS_EDIT; VNS_EDIT=null; VNS_LIVE=true; applyVNS(); msg.textContent=L.saved; repaint(); }
   catch(err){ msg.textContent=L.err(err.message); }
