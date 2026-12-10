@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-09T13:00:00Z",
+ "updated": "2026-12-10T10:00:00Z",
  "title": "Tài nguyên Creative · Việt Nam — chu kỳ 4 tuần",
  "weeks": [
   "2026-12-14",
@@ -17,9 +17,9 @@
    "name": "Aaron",
    "role": "creator",
    "cells": [
-    "Spinminer",
+    "Bulldozer Master",
     "Phản hồi",
-    "Spinminer",
+    "Themepark Manager",
     "Phản hồi"
    ]
   },
@@ -29,8 +29,8 @@
    "cells": [
     "Bulldozer Master",
     "Bulldozer Master",
-    "Themepark Manager",
-    "Themepark Manager"
+    "Bulldozer Master",
+    "Bulldozer Master"
    ]
   },
   {
@@ -38,7 +38,7 @@
    "role": "creator",
    "cells": [
     "Prison Life",
-    "Lumber Chopper",
+    "Fantasy X Hunter",
     "My Fish Shop",
     "Spinminer"
    ]
@@ -60,16 +60,16 @@
     "Snake Clash",
     "Snake Clash",
     "Arrow Fever",
-    "Arrow Fever"
+    "Snake Clash"
    ]
   },
   {
    "name": "Anthony",
    "role": "creator",
    "cells": [
-    "Shark Universe",
+    "Snake Clash",
     "Banner",
-    "Captain of Space",
+    "Snake Clash",
     "Banner"
    ]
   },
@@ -77,7 +77,7 @@
    "name": "Tilda",
    "role": "creator",
    "cells": [
-    "Fantasy X Hunter",
+    "XP Hero",
     "Banner",
     "Pizza Ready",
     "Banner"
@@ -88,7 +88,7 @@
    "role": "creator",
    "cells": [
     "Banner",
-    "Fantasy X Hunter",
+    "XP Hero",
     "Banner",
     "Pizza Ready"
    ]
@@ -98,9 +98,9 @@
    "role": "creator",
    "cells": [
     "Banner",
-    "Shark Universe",
+    "Snake Clash",
     "Banner",
-    "Rush Attack"
+    "Fantasy X Hunter"
    ]
   },
   {
@@ -145,12 +145,12 @@
   },
   {
    "name": "Kurly",
-   "role": "youtube",
+   "role": "ai",
    "cells": [
-    "Bulldozer YouTube",
-    "Bulldozer YouTube",
-    "Bulldozer YouTube",
-    "Bulldozer YouTube"
+    "Shark Universe",
+    "Bulldozer Master",
+    "Captain of Space",
+    "XP Hero"
    ]
   },
   {
@@ -268,16 +268,16 @@
    "name": "Ruelle",
    "by": [
     "",
-    "Tilda",
+    "Anthony",
     "",
-    "Tilda"
+    "Anthony"
    ],
    "days": [
     [
      "엄마찾아탕탕탕",
-     "Forge & Fortune",
-     "Nightfall Defense",
      "Bulldozer Master",
+     "Nightfall Defense",
+     "Forge & Fortune",
      "Snake Clash"
     ],
     [
@@ -307,9 +307,9 @@
    "name": "Quinne",
    "by": [
     "",
-    "Anthony",
+    "Tilda",
     "",
-    "Anthony"
+    "Tilda"
    ],
    "days": [
     [
