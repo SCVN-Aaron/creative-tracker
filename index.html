@@ -2885,6 +2885,26 @@ function subSuggest(){
   });
   return out;
 }
+// thứ tự tuần: tuần đang chạy = 0, các tuần trước tăng dần, tuần sau (đã lên Notion trước) xếp sau cùng
+function subWeekRank(period){
+  const d=periodStart(period); if(!d) return 1e6;
+  const now=new Date(); now.setHours(0,0,0,0); const mon=new Date(now); mon.setDate(now.getDate()-((now.getDay()+6)%7));
+  const wk=Math.round((mon-d)/6048e5);   // số tuần trước tuần này (âm = tuần sau)
+  return wk>=0?wk:1000-wk;
+}
+// Tự chọn game + task theo Notion: task của creator ở tuần đang chạy (hoặc gần nhất)
+function subAutoPick(){
+  if(!SUB_CREATOR) return;
+  const games=subGames(), lc=SUB_CREATOR.toLowerCase(), cand=[];
+  (ALL_TASKS||[]).forEach(t=>{ if(t.creators.some(x=>x.toLowerCase()===lc)&&t.game) cand.push({g:t.game,p:t.period}); });
+  (AI_NUMS||[]).forEach(t=>{ if(t.creator.split(",").some(x=>x.trim().toLowerCase()===lc)&&t.game) cand.push({g:t.game,p:t.period}); });
+  cand.forEach(x=>x.rank=subWeekRank(x.p)); cand.sort((a,b)=>a.rank-b.rank);
+  for(const x of cand){ if(x.rank>4&&x.rank!==1001) continue;   // chỉ lấy task trong ~1 tháng gần đây hoặc tuần sau
+    const g=games.find(v=>gameKey(v)===gameKey(x.g)); if(!g) continue;
+    const ts=subTasks(SUB_CREATOR,g); if(!ts.length) continue;
+    SUB_GAME=g; SUB_TASK=ts[0].period+"|"+ts[0].creative; return true; }
+  return false;
+}
 function subTasks(c,g){
   if(!c||!g) return [];
   const k=gameKey(g), lc=c.toLowerCase(), out=[], sug=subSuggest();
@@ -2893,8 +2913,8 @@ function subTasks(c,g){
     else if(sug.has(t)) out.push({period:t.period, it:t.iteration, creative:sug.get(t), sug:true}); });
   (AI_NUMS||[]).forEach(t=>{ if(gameKey(t.game)===k&&t.creator.split(",").some(x=>x.trim().toLowerCase()===lc)&&subNums(t.creative).length) out.push({period:t.period, it:t.iteration, creative:t.creative}); });
   // task mới nhất trước: số creative lớn hơn = làm sau (tên kỳ không có năm nên không sắp theo ngày được)
-  out.forEach(t=>t.max=Math.max(...subNums(t.creative).map(Number)));
-  return out.sort((a,b)=>b.max-a.max).slice(0,8);
+  out.forEach(t=>{ t.max=Math.max(...subNums(t.creative).map(Number)); t.rank=subWeekRank(t.period); });
+  return out.sort((a,b)=>a.rank-b.rank||b.max-a.max).slice(0,8);
 }
 const subOrient=f=>!f.w?"":f.w>f.h?"16x9":f.h>f.w?"9x16":"1x1";
 const subDate=d=>String(d.getDate()).padStart(2,"0")+String(d.getMonth()+1).padStart(2,"0")+String(d.getFullYear()%100).padStart(2,"0");
@@ -3007,8 +3027,10 @@ function subWarn(f){
   if((DONE||[]).some(r=>(DRIVE_ALIAS[gameKey(r.game)]||gameKey(r.game))===k&&String(r.n)===String(+f.num))) return L.dupDrive;
   return "";
 }
+let SUB_AUTO_DONE=false;
 function renderSub(){
   const L=ST();
+  if(!SUB_AUTO_DONE&&SUB_CREATOR&&!SUB_GAME&&(ALL_TASKS||AI_NUMS)){ SUB_AUTO_DONE=true; subAutoPick(); }   // mở tab với tên đã nhớ → tự chọn game + tuần
   document.getElementById("tab-sub").textContent=L.tab;
   document.getElementById("sub-open-l").textContent=L.btn; document.getElementById("sub-open").title=L.admin;
   if(VIEW!=="sub") return;
@@ -3198,7 +3220,7 @@ async function subAddFiles(files){
   await Promise.all(add.map(subMeta)); subAutoNums(); renderSub();
 }
 document.getElementById("tab-sub").addEventListener("click",()=>showView("sub"));
-document.getElementById("sub-creator").addEventListener("change",e=>{ SUB_CREATOR=e.target.value; try{ localStorage.setItem("ct-sub-creator",SUB_CREATOR); }catch(x){} SUB_TASK=""; subAutoNums(); renderSub(); });
+document.getElementById("sub-creator").addEventListener("change",e=>{ SUB_CREATOR=e.target.value; try{ localStorage.setItem("ct-sub-creator",SUB_CREATOR); }catch(x){} SUB_TASK=""; if(!subAutoPick()) SUB_GAME=""; SUB_FILES.forEach(f=>f.manual=false); subAutoNums(); renderSub(); });
 document.getElementById("sub-game").addEventListener("change",e=>{ SUB_GAME=e.target.value; SUB_TASK=""; SUB_FILES.forEach(f=>f.manual=false); renderSub(); subAutoNums(); renderSub(); });
 document.getElementById("sub-task").addEventListener("change",e=>{ SUB_TASK=e.target.value; SUB_FILES.forEach(f=>f.manual=false); subAutoNums(); renderSub(); });
 document.getElementById("sub-lang").addEventListener("change",()=>renderSub());
