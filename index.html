@@ -1758,7 +1758,7 @@ function pmOfCell(per,col,v){
   return {pm:any||"", real:!!any};
 }
 // Tên game trong Sheet viết hơi khác Notion ("Themepark Manager", "Crab Life", "Dinosaur Universe", "(YT) …")
-const gameKey=g=>{const k=String(g||"").toLowerCase().replace(/\(.*?\)/g,"").replace(/[^a-z0-9]/g,""); return ({dinosauruniverse:"dinouniverse"})[k]||k;};
+const gameKey=g=>{const k=String(g||"").toLowerCase().replace(/\(.*?\)/g,"").replace(/[^a-z0-9]/g,""); return ({dinosauruniverse:"dinouniverse",downhillracer:"downhill"})[k]||k;};
 const toNotionGame=g=>GAME_ORDER.find(x=>gameKey(x)===gameKey(g))||String(g||"").trim();
 const isBlank=g=>!g||/^[-—–]+$/.test(g.trim());
 // Lịch của 1 creator cho 1 Period: cột trùng ngày bắt đầu; kỳ gộp 2 tuần (W1W2) lấy ô không trống đầu tiên trong 2 cột.
