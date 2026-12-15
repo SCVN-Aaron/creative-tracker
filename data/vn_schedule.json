@@ -1,9 +1,10 @@
 {
- "updated": "2026-12-15T09:00:00Z",
+ "updated": "2026-12-15T10:00:00Z",
  "title": "Tài nguyên Creative · Việt Nam — chu kỳ 4 tuần",
  "weeks": [
   "2026-12-14",
   "2026-12-21",
+  "2026-12-28",
   "2027-01-04",
   "2027-01-11"
  ],
@@ -19,6 +20,7 @@
    "cells": [
     "Bulldozer Master",
     "Phản hồi",
+    "Phản hồi",
     "Themepark Manager",
     "Phản hồi"
    ]
@@ -30,6 +32,7 @@
     "Hypereels",
     "Bulldozer Master",
     "Bulldozer Master",
+    "Bulldozer Master",
     "Bulldozer Master"
    ]
   },
@@ -38,6 +41,7 @@
    "role": "creator",
    "cells": [
     "Hypereels",
+    "Fantasy X Hunter",
     "Fantasy X Hunter",
     "Prison Life",
     "Spinminer"
@@ -49,6 +53,7 @@
    "cells": [
     "Hypereels",
     "Paper Delivery Boy",
+    "Paper Delivery Boy",
     "Snake Clash",
     "Snake Clash"
    ]
@@ -58,6 +63,7 @@
    "role": "creator",
    "cells": [
     "Hypereels",
+    "Snake Clash",
     "Snake Clash",
     "Arrow Fever",
     "Snake Clash"
@@ -69,6 +75,7 @@
    "cells": [
     "Hypereels",
     "Banner",
+    "Banner",
     "Snake Clash",
     "Banner"
    ]
@@ -78,6 +85,7 @@
    "role": "creator",
    "cells": [
     "Hypereels",
+    "Banner",
     "Banner",
     "Pizza Ready",
     "Banner"
@@ -89,6 +97,7 @@
    "cells": [
     "Banner",
     "XP Hero",
+    "XP Hero",
     "Banner",
     "Pizza Ready"
    ]
@@ -98,6 +107,7 @@
    "role": "creator",
    "cells": [
     "Banner",
+    "Snake Clash",
     "Snake Clash",
     "Banner",
     "Fantasy X Hunter"
@@ -109,6 +119,7 @@
    "cells": [
     "Oki Squad",
     "Nightfall Defense",
+    "Nightfall Defense",
     "Portal Quest",
     "Forge & Fortune"
    ]
@@ -117,6 +128,7 @@
    "name": "Pax",
    "role": "ai",
    "cells": [
+    "Bulldozer Master",
     "Bulldozer Master",
     "Bulldozer Master",
     "XP Hero",
@@ -129,6 +141,7 @@
    "cells": [
     "XP Hero",
     "XP Hero",
+    "XP Hero",
     "Bulldozer Master",
     "Bulldozer Master"
    ]
@@ -138,6 +151,7 @@
    "role": "ai",
    "cells": [
     "Bulldozer Master",
+    "XP Hero",
     "XP Hero",
     "Bulldozer Master",
     "Bulldozer Master"
@@ -149,6 +163,7 @@
    "cells": [
     "Shark Universe",
     "Bulldozer Master",
+    "Bulldozer Master",
     "Captain of Space",
     "XP Hero"
    ]
@@ -157,6 +172,7 @@
    "name": "Hozler",
    "role": "youtube",
    "cells": [
+    "Bulldozer YouTube",
     "Bulldozer YouTube",
     "Bulldozer YouTube",
     "Bulldozer YouTube",
@@ -170,6 +186,7 @@
     "Bulldozer YouTube",
     "Bulldozer YouTube",
     "Bulldozer YouTube",
+    "Bulldozer YouTube",
     "Bulldozer YouTube"
    ]
   },
@@ -177,6 +194,7 @@
    "name": "Yuna",
    "role": "youtube",
    "cells": [
+    "Bulldozer YouTube",
     "Bulldozer YouTube",
     "Bulldozer YouTube",
     "Bulldozer YouTube",
@@ -190,6 +208,7 @@
     "Hypereels",
     "Hypereels",
     "Hypereels",
+    "Hypereels",
     "Hypereels"
    ]
   },
@@ -197,6 +216,7 @@
    "name": "Jasper",
    "role": "hypereels",
    "cells": [
+    "Hypereels",
     "Hypereels",
     "Hypereels",
     "Hypereels",
@@ -210,6 +230,7 @@
     "Social marketing",
     "Social marketing",
     "Social marketing",
+    "Social marketing",
     "Social marketing"
    ]
   },
@@ -217,6 +238,7 @@
    "name": "Max",
    "role": "social",
    "cells": [
+    "Social marketing",
     "Social marketing",
     "Social marketing",
     "Social marketing",
@@ -230,6 +252,7 @@
     "CRM",
     "CRM",
     "CRM",
+    "CRM",
     "CRM"
    ]
   }
@@ -239,7 +262,8 @@
    "name": "Bomi",
    "cells": [
     "My Fish Shop · Mosquito · 엄마찾아탕탕탕",
-    "Cafe Life · Outlets Rush · Office Life · ASMR Rainbow Jelly · My Supermarket · Master Hospital",
+    "Cafe Life · Outlets Rush · Office Life",
+    "ASMR Rainbow Jelly · My Supermarket · Master Hospital",
     "Coffee Break · Upside Down · Dragon Burst",
     ""
    ]
@@ -248,7 +272,8 @@
    "name": "Judy",
    "cells": [
     "Prison Life · Burger Please · Crab Life",
-    "Target Smash · Smash Down · Shopping Empire · Goldvale Mines · FarmTale · Terminal Master",
+    "Target Smash · Smash Down · Shopping Empire",
+    "Goldvale Mines · FarmTale · Terminal Master",
     "My Food Street · Heli Hog Hunt · Art Drawing 3D",
     ""
    ]
@@ -257,7 +282,8 @@
    "name": "Cyno",
    "cells": [
     "Spinminer · Captain of Space · Hotel Manager",
-    "Grow Glow Slime · Ant Kingdom · WaterPark Boys · Burger Simulator · Dino King · My Dream Store",
+    "Grow Glow Slime · Ant Kingdom · WaterPark Boys",
+    "Burger Simulator · Dino King · My Dream Store",
     "Whack Stack · Hit and Run · Frozia",
     ""
    ]
@@ -268,7 +294,8 @@
    "name": "Ruelle",
    "by": [
     "",
-    "Anthony|Ruelle",
+    "Anthony",
+    "",
     "Anthony",
     ""
    ],
@@ -285,7 +312,9 @@
      "Suzy's Restaurant",
      "Bulldozer Master",
      "Idle Oil Empire",
-     "Arrow Fever",
+     "Arrow Fever"
+    ],
+    [
      "Shark Universe",
      "Bulldozer Master",
      "Pizza Ready",
@@ -306,7 +335,8 @@
    "name": "Quinne",
    "by": [
     "",
-    "Tilda|Quinne",
+    "Tilda",
+    "",
     "Tilda",
     ""
    ],
@@ -323,7 +353,9 @@
      "Fantasy X Hunter",
      "XP Hero",
      "Snake Clash",
-     "Paper Delivery Boy",
+     "Paper Delivery Boy"
+    ],
+    [
      "Prison Life",
      "XP Hero",
      "Lumber Chopper",
@@ -340,11 +372,5 @@
     []
    ]
   }
- ],
- "span": [
-  1,
-  2,
-  1,
-  1
  ]
 }
