@@ -4354,9 +4354,12 @@ function importCSV(text){
     const creators=r.Creator.split(",").map(x=>x.trim()).filter(Boolean);
     if(!creators.length) return;
     const raw=r["Video Count"];
-    if(!raw){ noCount.push(`${r.Period} / ${creators.join(", ")}`); return; }
+    // Hypereels / Social / Banner không tính vào số video game (vẫn giữ người đó trong tuần với 0 video)
+    const nonGame=/hype\s*reels|social|banner/i.test((r["Game Title"]||"")+" "+(r.Iteration||""));
+    if(!raw&&!nonGame){ noCount.push(`${r.Period} / ${creators.join(", ")}`); return; }
     let n;
-    if(/^\d+$/.test(raw)) n=+raw;
+    if(nonGame) n=0;
+    else if(/^\d+$/.test(raw)) n=+raw;
     else { const m=/\d+/.exec(raw); if(!m) return; n=+m[0]; warn.push(`${r.Period} · ${creators[0]}: "${raw}"`); }
     const share=n/creators.length;
     const pm=hasPMcol?cleanPM(r.PM):"";
