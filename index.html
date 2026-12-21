@@ -663,6 +663,7 @@
   .sub-st.approved{color:#2f855a;border-color:#2f855a}
   .sub-st.rejected{color:#c53030;border-color:#c53030}
   /* ---- Lịch phân bổ VN */
+  .tag-banner{background:color-mix(in srgb,#9B6BE0 18%,transparent);color:#7d4fc4}
   .vns-cycle{font-size:12.5px;font-weight:500;color:var(--ink-2)}
   .vns-tabs{display:flex;gap:4px;flex-wrap:wrap;background:color-mix(in srgb,var(--line) 60%,transparent);padding:4px;border-radius:12px;margin:4px 18px 8px;width:fit-content;max-width:calc(100% - 36px)}
   .vns-tabs button{font:inherit;font-size:13px;border:0;background:transparent;color:var(--ink-2);padding:6px 12px;border-radius:9px;cursor:pointer}
@@ -1139,7 +1140,7 @@ const I18N={
       note:u=>`Mỗi dòng là một task trong Creative Production DB của Video Ads Team. Bấm tên Iteration để mở task trên Notion. Tuần sắp tới là kế hoạch đã nhập trước.${u?` Thêm kế hoạch mới bằng <a href="${u}" target="_blank" rel="noopener noreferrer">Creative Planner</a> (mở trên claude.ai, cần connector Notion).`:""}`},
   src:{exc:"Nghỉ phép / ngoại lệ", live:"Google Sheet trực tiếp", cached:"bản lưu trong repo (không đọc được Google Sheet)", none:"không đọc được", at:t=>`đọc lúc ${t} · tự đọc lại mỗi 2 phút`},
   ytTip:"(YT) / (Social) — video YouTube / social làm kèm, tiêu đề phụ của tuần đó",
-  soloTag:"tự làm", rampTag:n=>`Mới · tuần ${n}`, rampTip:q=>`Thành viên mới — chỉ tiêu tuần này ${q} video (tuần 1: 2, tuần 2: 6, từ tuần 3: 8)`, leaveTip:q=>`Nghỉ phép — chỉ tiêu tuần này tính ${q} video`,
+  bannerTag:"banner", bannerTip:n=>`Tuần làm banner — ${n} ảnh, tính vào sản lượng (chuẩn 3 ảnh/ngày)`, soloTag:"tự làm", rampTag:n=>`Mới · tuần ${n}`, rampTip:q=>`Thành viên mới — chỉ tiêu tuần này ${q} video (tuần 1: 2, tuần 2: 6, từ tuần 3: 8)`, leaveTip:q=>`Nghỉ phép — chỉ tiêu tuần này tính ${q} video`,
   pmLine:(n,h)=>`${n}/${h} người làm chung với PM`,
   grandNow:"Số lượng video tuần này", ongoing:"Tuần đang diễn ra — số liệu còn tăng, chưa phải kết quả cuối.",
   freshWarn:p=>`kỳ mới chưa khai báo chỉ tiêu: ${p}`,
@@ -1236,7 +1237,7 @@ const I18N={
       note:u=>`Each row is one Video Ads Team task in the Creative Production DB. Click an Iteration to open it in Notion. Upcoming weeks show plans entered ahead of time.${u?` Add new plans with <a href="${u}" target="_blank" rel="noopener noreferrer">Creative Planner</a> (opens on claude.ai, needs the Notion connector).`:""}`},
   src:{exc:"Leave / exceptions", live:"live Google Sheet", cached:"saved copy in the repo (could not read the Google Sheet)", none:"could not read", at:t=>`read at ${t} · re-reads every 2 minutes`},
   ytTip:"(YT) / (Social) — extra YouTube / social video, a side title for that week",
-  soloTag:"solo", rampTag:n=>`New · week ${n}`, rampTip:q=>`New member — target this week is ${q} videos (week 1: 2, week 2: 6, from week 3: 8)`, leaveTip:q=>`On leave — target this week is ${q} videos`,
+  bannerTag:"banner", bannerTip:n=>`Banner week — ${n} images, counted as output (standard 3 images/day)`, soloTag:"solo", rampTag:n=>`New · week ${n}`, rampTip:q=>`New member — target this week is ${q} videos (week 1: 2, week 2: 6, from week 3: 8)`, leaveTip:q=>`On leave — target this week is ${q} videos`,
   pmLine:(n,h)=>`${n} of ${h} worked with a PM`,
   grandNow:"Videos so far this week", ongoing:"Week in progress — numbers are still coming in, not the final result.",
   freshWarn:p=>`new periods with no target set: ${p}`,
@@ -1333,7 +1334,7 @@ const I18N={
       note:u=>`각 행은 Creative Production DB의 Video Ads Team 작업 하나입니다. Iteration을 누르면 Notion에서 열립니다. 예정 주차는 미리 입력한 계획입니다.${u?` 새 계획은 <a href="${u}" target="_blank" rel="noopener noreferrer">Creative Planner</a>에서 추가합니다(claude.ai에서 열림, Notion 커넥터 필요).`:""}`},
   src:{exc:"휴가 / 예외", live:"구글 시트 실시간", cached:"저장소 사본 (구글 시트를 읽지 못함)", none:"읽지 못함", at:t=>`${t}에 읽음 · 2분마다 다시 읽음`},
   ytTip:"(YT) / (Social) — 추가 YouTube / 소셜 영상, 해당 주의 보조 타이틀",
-  soloTag:"단독", rampTag:n=>`신규 · ${n}주차`, rampTip:q=>`신규 인원 — 이번 주 목표 ${q}개 (1주차 2개, 2주차 6개, 3주차부터 8개)`, leaveTip:q=>`휴가 — 이번 주 목표 ${q}개`,
+  bannerTag:"배너", bannerTip:n=>`배너 주 — ${n}장, 생산량에 포함 (기준 하루 3장)`, soloTag:"단독", rampTag:n=>`신규 · ${n}주차`, rampTip:q=>`신규 인원 — 이번 주 목표 ${q}개 (1주차 2개, 2주차 6개, 3주차부터 8개)`, leaveTip:q=>`휴가 — 이번 주 목표 ${q}개`,
   pmLine:(n,h)=>`${h}명 중 ${n}명 PM 협업`,
   grandNow:"이번 주 영상 수", ongoing:"진행 중인 주 — 수치가 계속 늘어나며 최종 결과가 아닙니다.",
   freshWarn:p=>`목표 미설정 신규 기간: ${p}`,
@@ -1440,7 +1441,8 @@ function splitYT(v){
 }
 // PM đã rời team: không hiện trong tab PM / Overview (số của creator ở tab Creator vẫn giữ nguyên).
 const HIDDEN_PM=["Avril","Khong xac dinh"];
-let TASKS=null, ALL_TASKS=null;          // null = CSV chưa có cột chi tiết từng task
+let TASKS=null, ALL_TASKS=null;
+const BANNER_AT={};   // "tên|kỳ" → số banner của người đó trong kỳ (tính vào sản lượng như video)          // null = CSV chưa có cột chi tiết từng task
 let pmWeek=null;
 // Ngày bắt đầu của một Period, đọc từ "(MM/DD~)" trong tên.
 function periodStart(name){
@@ -3363,6 +3365,8 @@ function vnsCell(name,d){
   const wi=vnsColOf(VNS,d); if(wi<0) return null;
   const r=VNS.rows.find(x=>x.name.toLowerCase()===String(name).toLowerCase()); if(!r) return {role:"",game:"",q:null};
   const game=(r.cells[wi]||"").trim();
+  // tuần làm banner: chỉ tiêu banner (mặc định 3 ảnh/ngày × 5 = 15)
+  if(/banner|hình ảnh|이미지/i.test(game)&&!VNS_ZERO.test(game)) return {role:r.role, game, q:(+VNS.quota.banner||15)/vnsSpan(VNS,wi), banner:true};
   return {role:r.role, game, q:vnsQ(VNS,r.role,game)/vnsSpan(VNS,wi)};
 }
 // Chỉ tiêu theo lịch VN (null = tuần ngoài chu kỳ hoặc người không có trong lịch → dùng cách tính cũ)
@@ -3958,9 +3962,11 @@ function renderMembers(i){
       const lv=leaveOf(r.name,i);
       const leave=lv?`<span class="tag tag-leave" title="${escH(T().leaveTip(quotaFor(t,r.name,i)))}">${escH(lv.note[LANG]||lv.note.vi)}</span>`:"";
       const rq=lv?null:rampQuota(t,r.name,i);
+      const bn=WEEKS[i]&&BANNER_AT[r.name+"|"+WEEKS[i].full];
+      const bannerTag=bn?`<span class="tag tag-banner" title="${escH(T().bannerTip(Math.round(bn)))}">🖼 ${escH(T().bannerTag)}</span>`:"";
       const ramp=rq!==null?`<span class="tag tag-new" title="${escH(T().rampTip(rq))}">${escH(T().rampTag(RAMP.indexOf(rq)+1))}</span>`:"";
       return `<tr>
-        <td>${r.name}${tag}${leave}${ramp}${pmOf(t,r.name,i)
+        <td>${r.name}${tag}${bannerTag}${leave}${ramp}${pmOf(t,r.name,i)
           ?`<span class="pmname">PM: ${pmOf(t,r.name,i)}</span>`
           :`<span class="tag tag-solo">${T().soloTag}</span>`}</td>
         <td class="barcell"><div class="track">
@@ -4347,6 +4353,7 @@ function importCSV(text){
   const order=[...known,...fresh];
   const idx=Object.fromEntries(order.map((p,i)=>[p,i]));
   const people={}, pms={}, warn=[], noCount=[];
+  Object.keys(BANNER_AT).forEach(k=>delete BANNER_AT[k]);
   const hasPMcol = "PM" in rows[0];
   // Ô PM trống, "[]" hay "null" đều nghĩa là không có PM — task đó tính là solo.
   const cleanPM=v=>{v=(v||"").trim();return (v===""||v==="[]"||v.toLowerCase()==="null")?"":v;};
@@ -4357,10 +4364,12 @@ function importCSV(text){
     if(!creators.length) return;
     const raw=r["Video Count"];
     // Hypereels / Social / Banner không tính vào số video game (vẫn giữ người đó trong tuần với 0 video)
-    const nonGame=/hype\s*reels|social|banner/i.test((r["Game Title"]||"")+" "+(r.Iteration||""));
+    const tx=(r["Game Title"]||"")+" "+(r.Iteration||""), isBanner=/banner/i.test(tx);
+    const nonGame=/hype\s*reels|social/i.test(tx)||isBanner;
     if(!raw&&!nonGame){ noCount.push(`${r.Period} / ${creators.join(", ")}`); return; }
     let n;
-    if(nonGame) n=0;
+    if(isBanner){ n=+(String(r.Banner||"").match(/\d+/)||[0])[0]; creators.forEach(c=>{ BANNER_AT[c+"|"+r.Period]=(BANNER_AT[c+"|"+r.Period]||0)+n/creators.length; }); }   // banner tính vào sản lượng (số ảnh)
+    else if(nonGame) n=0;
     else if(/^\d+$/.test(raw)) n=+raw;
     else { const m=/\d+/.exec(raw); if(!m) return; n=+m[0]; warn.push(`${r.Period} · ${creators[0]}: "${raw}"`); }
     const share=n/creators.length;
