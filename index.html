@@ -663,6 +663,10 @@
   .sub-st.approved{color:#2f855a;border-color:#2f855a}
   .sub-st.rejected{color:#c53030;border-color:#c53030}
   /* ---- Lịch phân bổ VN */
+  .big-sep{opacity:.35;margin:0 .18em;font-weight:400}
+  .big-bn{color:#9B6BE0}
+  .big-lbl{display:flex;gap:18px;font-size:12px;color:var(--ink-2);margin-top:-4px}
+  .big-lbl .bn{color:#9B6BE0}
   .delta.bn{color:#9B6BE0;font-weight:600}
   tr.bn-sep td{font-size:12px;font-weight:650;color:#7d4fc4;padding-top:12px;border-top:1px dashed var(--line)}
   .tag-banner{background:color-mix(in srgb,#9B6BE0 18%,transparent);color:#7d4fc4}
@@ -1144,7 +1148,7 @@ const I18N={
   ytTip:"(YT) / (Social) — video YouTube / social làm kèm, tiêu đề phụ của tuần đó",
   bannerTag:"banner", bannerTip:n=>`Tuần làm banner — ${n} ảnh, tính vào sản lượng (chuẩn 3 ảnh/ngày)`, soloTag:"tự làm", rampTag:n=>`Mới · tuần ${n}`, rampTip:q=>`Thành viên mới — chỉ tiêu tuần này ${q} video (tuần 1: 2, tuần 2: 6, từ tuần 3: 8)`, leaveTip:q=>`Nghỉ phép — chỉ tiêu tuần này tính ${q} video`,
   pmLine:(n,h)=>`${n}/${h} người làm chung với PM`,
-  grandNow:"Số lượng video tuần này", ongoing:"Tuần đang diễn ra — số liệu còn tăng, chưa phải kết quả cuối.",
+  grandNow:"Số lượng video tuần này", grandNowB:"Số lượng video/banner tuần này", grandB:"Tổng video/banner hoàn thành", unitV:"video", unitB:"banner", ongoing:"Tuần đang diễn ra — số liệu còn tăng, chưa phải kết quả cuối.",
   freshWarn:p=>`kỳ mới chưa khai báo chỉ tiêu: ${p}`,
   stamp:d=>`Số liệu cập nhật ${d}`,
   source:"nguồn: Creative Production DB",
@@ -1241,7 +1245,7 @@ const I18N={
   ytTip:"(YT) / (Social) — extra YouTube / social video, a side title for that week",
   bannerTag:"banner", bannerTip:n=>`Banner week — ${n} images, counted as output (standard 3 images/day)`, soloTag:"solo", rampTag:n=>`New · week ${n}`, rampTip:q=>`New member — target this week is ${q} videos (week 1: 2, week 2: 6, from week 3: 8)`, leaveTip:q=>`On leave — target this week is ${q} videos`,
   pmLine:(n,h)=>`${n} of ${h} worked with a PM`,
-  grandNow:"Videos so far this week", ongoing:"Week in progress — numbers are still coming in, not the final result.",
+  grandNow:"Videos so far this week", grandNowB:"Videos/Banners so far this week", grandB:"Videos/Banners completed", unitV:"videos", unitB:"banners", ongoing:"Week in progress — numbers are still coming in, not the final result.",
   freshWarn:p=>`new periods with no target set: ${p}`,
   stamp:d=>`Data updated ${d}`,
   source:"source: Creative Production DB",
@@ -1338,7 +1342,7 @@ const I18N={
   ytTip:"(YT) / (Social) — 추가 YouTube / 소셜 영상, 해당 주의 보조 타이틀",
   bannerTag:"배너", bannerTip:n=>`배너 주 — ${n}장, 생산량에 포함 (기준 하루 3장)`, soloTag:"단독", rampTag:n=>`신규 · ${n}주차`, rampTip:q=>`신규 인원 — 이번 주 목표 ${q}개 (1주차 2개, 2주차 6개, 3주차부터 8개)`, leaveTip:q=>`휴가 — 이번 주 목표 ${q}개`,
   pmLine:(n,h)=>`${h}명 중 ${n}명 PM 협업`,
-  grandNow:"이번 주 영상 수", ongoing:"진행 중인 주 — 수치가 계속 늘어나며 최종 결과가 아닙니다.",
+  grandNow:"이번 주 영상 수", grandNowB:"이번 주 영상/배너 수", grandB:"완료한 영상/배너", unitV:"영상", unitB:"배너", ongoing:"진행 중인 주 — 수치가 계속 늘어나며 최종 결과가 아닙니다.",
   freshWarn:p=>`목표 미설정 신규 기간: ${p}`,
   stamp:d=>`데이터 업데이트 ${d}`,
   source:"출처: Creative Production DB",
@@ -3828,8 +3832,9 @@ function renderHeadline(i){
   const d=comparable?base-prevSum:null;
 
   const cells=[`<div class="cell">
-      <div class="k">${isOngoing(i)?T().grandNow:T().grand}</div>
-      <div class="big">${grand}</div>
+      ${(bt=>`<div class="k">${bt.h?(isOngoing(i)?T().grandNowB:T().grandB):(isOngoing(i)?T().grandNow:T().grand)}</div>
+      <div class="big">${grand}${bt.h?`<span class="big-sep">/</span><span class="big-bn">${bt.n}</span>`:""}</div>
+      ${bt.h?`<div class="big-lbl"><span>${escH(T().unitV)}</span><span class="bn">${escH(T().unitB)}</span></div>`:""}`)(TEAMS.reduce((a,t)=>{const b=bannerOf(t,i);return {n:a.n+b.n,h:a.h+b.h};},{n:0,h:0}))}
       ${d===null
         ? `<div class="delta flat">${prev<0?T().firstWeek:T().noPrev}</div>`
         : `<div class="delta ${cls(d)}">${T().vsWeek(signed(d),wkLabel(prev),prevSum?` (${signed(d/prevSum*100,0)}%)`:"")}</div>`}
