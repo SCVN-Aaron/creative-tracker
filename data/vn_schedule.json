@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T10:00:00Z",
+ "updated": "2026-12-21T06:00:00Z",
  "title": "Tài nguyên Creative · Việt Nam — chu kỳ 4 tuần",
  "weeks": [
   "2026-12-14",
@@ -52,8 +52,8 @@
    "role": "creator",
    "cells": [
     "Hypereels",
-    "Paper Delivery Boy",
-    "Paper Delivery Boy",
+    "Snake Clash",
+    "Snake Clash",
     "Snake Clash",
     "Snake Clash"
    ]
@@ -63,8 +63,8 @@
    "role": "creator",
    "cells": [
     "Hypereels",
-    "Snake Clash",
-    "Snake Clash",
+    "Cube Fever 3D",
+    "Cube Fever 3D",
     "Arrow Fever",
     "Snake Clash"
    ]
@@ -169,39 +169,6 @@
    ]
   },
   {
-   "name": "Hozler",
-   "role": "youtube",
-   "cells": [
-    "Bulldozer YouTube",
-    "Bulldozer YouTube",
-    "Bulldozer YouTube",
-    "Bulldozer YouTube",
-    "Bulldozer YouTube"
-   ]
-  },
-  {
-   "name": "Thiago",
-   "role": "youtube",
-   "cells": [
-    "Bulldozer YouTube",
-    "Bulldozer YouTube",
-    "Bulldozer YouTube",
-    "Bulldozer YouTube",
-    "Bulldozer YouTube"
-   ]
-  },
-  {
-   "name": "Yuna",
-   "role": "youtube",
-   "cells": [
-    "Bulldozer YouTube",
-    "Bulldozer YouTube",
-    "Bulldozer YouTube",
-    "Bulldozer YouTube",
-    "Bulldozer YouTube"
-   ]
-  },
-  {
    "name": "Trace",
    "role": "hypereels",
    "cells": [
@@ -261,30 +228,30 @@
   {
    "name": "Bomi",
    "cells": [
-    "My Fish Shop · Mosquito · 엄마찾아탕탕탕",
-    "Cafe Life · Outlets Rush · Office Life",
-    "ASMR Rainbow Jelly · My Supermarket · Master Hospital",
-    "Coffee Break · Upside Down · Dragon Burst",
+    "My Fish Shop · Mosquito · 엄마찾아탕탕탕 · Downhill Racer",
+    "Cafe Life · Cube Fever 3D · Office Life · Farm Manager",
+    "ASMR Rainbow Jelly · My Supermarket · Master Hospital · My Fish Shop",
+    "Coffee Break · Mosquito · Dragon Burst · Downhill Racer · Cafe Life",
     ""
    ]
   },
   {
    "name": "Judy",
    "cells": [
-    "Prison Life · Burger Please · Crab Life",
-    "Target Smash · Smash Down · Shopping Empire",
-    "Goldvale Mines · FarmTale · Terminal Master",
-    "My Food Street · Heli Hog Hunt · Art Drawing 3D",
+    "Prison Life · Burger Please · Crab Life · Target Smash",
+    "Cube Fever 3D · Smash Down · Shopping Empire · My Food Street",
+    "Goldvale Mines · FarmTale · Terminal Master · Prison Life",
+    "Burger Please · Crab Life · Target Smash · Shopping Empire · Farm Manager",
     ""
    ]
   },
   {
    "name": "Cyno",
    "cells": [
-    "Spinminer · Captain of Space · Hotel Manager",
-    "Grow Glow Slime · Ant Kingdom · WaterPark Boys",
-    "Burger Simulator · Dino King · My Dream Store",
-    "Whack Stack · Hit and Run · Frozia",
+    "Spinminer · Captain of Space · Hotel Manager · Outlets Rush",
+    "Grow Glow Slime · Ant Kingdom · WaterPark Boys · Hit and Run",
+    "Burger Simulator · Dino King · My Dream Store · Spinminer",
+    "Hotel Manager · Outlets Rush · Frozia · Grow Glow Slime · Ant Kingdom",
     ""
    ]
   }
