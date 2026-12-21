@@ -1190,7 +1190,7 @@ const I18N={
   teamHead:(b,n,s)=>`${b} → ${n} video · ${s}`,
   splitLine:(a,b)=>`Tách phần chênh: nhân sự <b class="${a}">${a}</b> video · năng suất <b class="${b}">${b}</b> video.`,
   emptyWeek:"Tuần này chưa có dòng nào nhập Video Count cho đội này.",
-  th:{name:"Thành viên",video:"Video",vsQ:q=>`Chênh so chuẩn`,vs4:"Chênh so 4 tuần trước",own:q=>`Chỉ tiêu riêng của người này: ${q} video`},
+  th:{name:"Thành viên",video:"Video",videoB:"Video / Banner",vsQ:q=>`Chênh so chuẩn`,vs4:"Chênh so 4 tuần trước",own:q=>`Chỉ tiêu riêng của người này: ${q} video`},
   cardSum:(n,s,g)=>`${n} người · ${s}/${g} video cần làm`, cardBanner:(s,g)=>` · ${s}/${g} banner`, bannerHero:(n,g,h)=>`Banner: ${n}/${g} ảnh · ${h} người làm banner`, bannerSec:"Banner (ảnh)",
   kind:{under:"dưới chỉ tiêu",solo:"tự làm",pm:"có PM",assisted:"có dev/art",over:"vượt mức",etc:"ETC"},
   ds:{solo:"Trong chuẩn",over:"Vượt mức",assisted:"Có dev/art",etc:t=>`ETC (${t})`,
@@ -1287,7 +1287,7 @@ const I18N={
   teamHead:(b,n,s)=>`${b} → ${n} videos · ${s}`,
   splitLine:(a,b)=>`Splitting the gap: headcount <b class="${a}">${a}</b> videos · pace <b class="${b}">${b}</b> videos.`,
   emptyWeek:"No row for this team has a Video Count this week.",
-  th:{name:"Member",video:"Videos",vsQ:q=>`vs target`,vs4:"vs last 4 weeks",own:q=>`This person\u2019s own target: ${q} videos`},
+  th:{name:"Member",video:"Videos",videoB:"Videos / Banners",vsQ:q=>`vs target`,vs4:"vs last 4 weeks",own:q=>`This person\u2019s own target: ${q} videos`},
   cardSum:(n,s,g)=>`${n} people · ${s}/${g} videos targeted`, cardBanner:(s,g)=>` · ${s}/${g} banners`, bannerHero:(n,g,h)=>`Banners: ${n}/${g} images · ${h} ${h>1?"people":"person"} on banners`, bannerSec:"Banners (images)",
   kind:{under:"under target",solo:"solo",pm:"with PM",assisted:"dev/art support",over:"past target",etc:"ETC"},
   ds:{solo:"Within target",over:"Past target",assisted:"With dev/art",etc:t=>`ETC (${t})`,
@@ -1383,7 +1383,7 @@ const I18N={
   teamHead:(b,n,s)=>`${b} → ${n}개 · ${s}`,
   splitLine:(a,b)=>`차이 분해: 인원 <b class="${a}">${a}</b>개 · 속도 <b class="${b}">${b}</b>개.`,
   emptyWeek:"이번 주 이 팀에는 Video Count가 입력된 행이 없습니다.",
-  th:{name:"멤버",video:"영상",vsQ:q=>`기준 대비`,vs4:"최근 4주 대비",own:q=>`이 사람의 목표: ${q}개`},
+  th:{name:"멤버",video:"영상",videoB:"영상 / 배너",vsQ:q=>`기준 대비`,vs4:"최근 4주 대비",own:q=>`이 사람의 목표: ${q}개`},
   cardSum:(n,s,g)=>`${n}명 · ${s}/${g}개`, cardBanner:(s,g)=>` · 배너 ${s}/${g}장`, bannerHero:(n,g,h)=>`배너: ${n}/${g}장 · 배너 담당 ${h}명`, bannerSec:"배너 (장)",
   kind:{under:"목표 미달",solo:"단독",pm:"PM 협업",assisted:"dev/art 참여",over:"목표 초과",etc:"ETC"},
   ds:{solo:"기준 이내",over:"목표 초과",assisted:"dev/art 참여",etc:t=>`ETC (${t})`,
@@ -4009,7 +4009,7 @@ function renderMembers(i){
         <span class="sum">${T().cardSum(rows.length,sum,goal)}${bRows.length?T().cardBanner(bSum,bGoal):""}</span>
       </header>
       <table>
-        <thead><tr><th>${T().th.name}</th><th></th><th class="num">${T().th.video}</th><th class="num">${T().th.vsQ(t.quota)}</th><th class="num">${T().th.vs4}</th></tr></thead>
+        <thead><tr><th>${T().th.name}</th><th></th><th class="num">${bRows.length?T().th.videoB:T().th.video}</th><th class="num">${T().th.vsQ(t.quota)}</th><th class="num">${T().th.vs4}</th></tr></thead>
         <tbody>${body}</tbody>
       </table>`;
   });
