@@ -3372,6 +3372,7 @@ function vnsCell(name,d){
   const r=VNS.rows.find(x=>x.name.toLowerCase()===String(name).toLowerCase()); if(!r) return {role:"",game:"",q:null};
   const game=(r.cells[wi]||"").trim();
   // tuần làm banner: chỉ tiêu banner (mặc định 3 ảnh/ngày × 5 = 15)
+  if(/social\s*(mkt|marketing)|소셜/i.test(game)) return {role:r.role, game, q:(+VNS.quota.social||25)/vnsSpan(VNS,wi)};   // Social MKT: 5 video/ngày
   if(/banner|hình ảnh|이미지/i.test(game)&&!VNS_ZERO.test(game)) return {role:r.role, game, q:(+VNS.quota.banner||15)/vnsSpan(VNS,wi), banner:true};
   return {role:r.role, game, q:vnsQ(VNS,r.role,game)/vnsSpan(VNS,wi)};
 }
@@ -4389,7 +4390,8 @@ function importCSV(text){
     const raw=r["Video Count"];
     // Hypereels / Social / Banner không tính vào số video game (vẫn giữ người đó trong tuần với 0 video)
     const tx=(r["Game Title"]||"")+" "+(r.Iteration||""), isBanner=/banner/i.test(tx);
-    const nonGame=/hype\s*reels|social/i.test(tx)||isBanner;
+    // Social MKT (5 video/ngày) tính vào số video; Hypereels và Social lẻ (70xxx) không tính
+    const nonGame=(/hype\s*reels|social/i.test(tx)&&!/social\s*mkt|social marketing/i.test(tx))||isBanner;
     if(!raw&&!nonGame){ noCount.push(`${r.Period} / ${creators.join(", ")}`); return; }
     let n;
     if(isBanner){ n=+(String(r.Banner||"").match(/\d+/)||[0])[0]; creators.forEach(c=>{ BANNER_AT[c+"|"+r.Period]=(BANNER_AT[c+"|"+r.Period]||0)+n/creators.length; }); }   // banner tính vào sản lượng (số ảnh)
