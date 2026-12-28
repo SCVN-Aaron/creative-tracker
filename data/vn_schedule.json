@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-21T06:00:00Z",
+ "updated": "2026-12-28T06:30:00Z",
  "title": "Tài nguyên Creative · Việt Nam — chu kỳ 4 tuần",
  "weeks": [
   "2026-12-14",
@@ -20,9 +20,9 @@
    "cells": [
     "Bulldozer Master",
     "Phản hồi",
-    "Phản hồi",
     "Themepark Manager",
-    "Phản hồi"
+    "Phản hồi",
+    ""
    ]
   },
   {
@@ -33,7 +33,7 @@
     "Bulldozer Master",
     "Bulldozer Master",
     "Bulldozer Master",
-    "Bulldozer Master"
+    ""
    ]
   },
   {
@@ -42,9 +42,9 @@
    "cells": [
     "Hypereels",
     "Fantasy X Hunter",
-    "Fantasy X Hunter",
     "Prison Life",
-    "Spinminer"
+    "Spinminer",
+    ""
    ]
   },
   {
@@ -55,7 +55,7 @@
     "Snake Clash",
     "Snake Clash",
     "Snake Clash",
-    "Snake Clash"
+    ""
    ]
   },
   {
@@ -64,9 +64,9 @@
    "cells": [
     "Hypereels",
     "Cube Fever 3D",
-    "Cube Fever 3D",
     "Arrow Fever",
-    "Snake Clash"
+    "Snake Clash",
+    ""
    ]
   },
   {
@@ -75,9 +75,9 @@
    "cells": [
     "Hypereels",
     "Banner",
-    "Banner",
     "Snake Clash",
-    "Banner"
+    "Banner",
+    ""
    ]
   },
   {
@@ -86,9 +86,9 @@
    "cells": [
     "Hypereels",
     "Banner",
-    "Banner",
     "Pizza Ready",
-    "Banner"
+    "Banner",
+    ""
    ]
   },
   {
@@ -97,9 +97,9 @@
    "cells": [
     "Banner",
     "XP Hero",
-    "XP Hero",
     "Banner",
-    "Pizza Ready"
+    "Pizza Ready",
+    "Banner"
    ]
   },
   {
@@ -108,9 +108,9 @@
    "cells": [
     "Banner",
     "Snake Clash",
-    "Snake Clash",
     "Banner",
-    "Fantasy X Hunter"
+    "Fantasy X Hunter",
+    "Banner"
    ]
   },
   {
@@ -119,9 +119,9 @@
    "cells": [
     "Oki Squad",
     "Nightfall Defense",
-    "Nightfall Defense",
     "Portal Quest",
-    "Forge & Fortune"
+    "Forge & Fortune",
+    "The Miasma:Idle Survival"
    ]
   },
   {
@@ -130,9 +130,9 @@
    "cells": [
     "Bulldozer Master",
     "Bulldozer Master",
-    "Bulldozer Master",
     "XP Hero",
-    "XP Hero"
+    "XP Hero",
+    ""
    ]
   },
   {
@@ -141,9 +141,9 @@
    "cells": [
     "XP Hero",
     "XP Hero",
-    "XP Hero",
     "Bulldozer Master",
-    "Bulldozer Master"
+    "Bulldozer Master",
+    ""
    ]
   },
   {
@@ -152,9 +152,9 @@
    "cells": [
     "Bulldozer Master",
     "XP Hero",
-    "XP Hero",
     "Bulldozer Master",
-    "Bulldozer Master"
+    "Bulldozer Master",
+    ""
    ]
   },
   {
@@ -163,9 +163,9 @@
    "cells": [
     "Shark Universe",
     "Bulldozer Master",
-    "Bulldozer Master",
     "Captain of Space",
-    "XP Hero"
+    "XP Hero",
+    ""
    ]
   },
   {
@@ -176,7 +176,7 @@
     "Hypereels",
     "Hypereels",
     "Hypereels",
-    "Hypereels"
+    ""
    ]
   },
   {
@@ -187,7 +187,7 @@
     "Hypereels",
     "Hypereels",
     "Hypereels",
-    "Hypereels"
+    ""
    ]
   },
   {
@@ -198,7 +198,7 @@
     "Social marketing",
     "Social marketing",
     "Social marketing",
-    "Social marketing"
+    ""
    ]
   },
   {
@@ -209,7 +209,7 @@
     "Social marketing",
     "Social marketing",
     "Social marketing",
-    "Social marketing"
+    ""
    ]
   },
   {
@@ -220,7 +220,7 @@
     "CRM",
     "CRM",
     "CRM",
-    "CRM"
+    ""
    ]
   }
  ],
@@ -229,30 +229,30 @@
    "name": "Bomi",
    "cells": [
     "My Fish Shop · Mosquito · 엄마찾아탕탕탕 · Downhill Racer",
-    "Cafe Life · Cube Fever 3D · Office Life · Farm Manager",
-    "ASMR Rainbow Jelly · My Supermarket · Master Hospital · My Fish Shop",
-    "Coffee Break · Mosquito · Dragon Burst · Downhill Racer · Cafe Life",
-    ""
+    "Cafe Life · Cube Fever 3D · Office Life",
+    "Farm Manager · ASMR Rainbow Jelly · My Supermarket · Master Hospital",
+    "My Fish Shop · Coffee Break · Mosquito · Dragon Burst · Downhill Racer",
+    "Cafe Life"
    ]
   },
   {
    "name": "Judy",
    "cells": [
     "Prison Life · Burger Please · Crab Life · Target Smash",
-    "Cube Fever 3D · Smash Down · Shopping Empire · My Food Street",
-    "Goldvale Mines · FarmTale · Terminal Master · Prison Life",
-    "Burger Please · Crab Life · Target Smash · Shopping Empire · Farm Manager",
-    ""
+    "Cube Fever 3D · Smash Down · Shopping Empire",
+    "My Food Street · Goldvale Mines · FarmTale · Terminal Master",
+    "Prison Life · Burger Please · Crab Life · Target Smash · Shopping Empire",
+    "Farm Manager"
    ]
   },
   {
    "name": "Cyno",
    "cells": [
     "Spinminer · Captain of Space · Hotel Manager · Outlets Rush",
-    "Grow Glow Slime · Ant Kingdom · WaterPark Boys · Hit and Run",
-    "Burger Simulator · Dino King · My Dream Store · Spinminer",
-    "Hotel Manager · Outlets Rush · Frozia · Grow Glow Slime · Ant Kingdom",
-    ""
+    "Grow Glow Slime · Ant Kingdom · WaterPark Boys",
+    "Hit and Run · Burger Simulator · Dino King · My Dream Store",
+    "Spinminer · Hotel Manager · Outlets Rush · Frozia · Grow Glow Slime",
+    "Ant Kingdom"
    ]
   }
  ],
@@ -275,27 +275,30 @@
      "Snake Clash"
     ],
     [
-     "Dinosaur Universe",
+     "Cube Fever 3D",
      "Suzy's Restaurant",
      "Bulldozer Master",
-     "Idle Oil Empire",
-     "Arrow Fever"
+     "",
+     "Idle Oil Empire"
     ],
     [
+     "Arrow Fever",
      "Shark Universe",
      "Bulldozer Master",
-     "Pizza Ready",
-     "My Fish Shop",
-     "Snake Clash"
+     "",
+     "Pizza Ready"
     ],
     [
+     "My Fish Shop",
+     "Snake Clash",
      "Rush Attack",
      "XP Hero",
-     "Spinminer",
+     "Spinminer"
+    ],
+    [
      "Pizza Ready",
      "Bulldozer Master"
-    ],
-    []
+    ]
    ]
   },
   {
@@ -319,24 +322,27 @@
      "Themepark Manager",
      "Fantasy X Hunter",
      "XP Hero",
-     "Snake Clash",
-     "Paper Delivery Boy"
+     "",
+     "Snake Clash"
     ],
     [
+     "Paper Delivery Boy",
      "Prison Life",
      "XP Hero",
-     "Lumber Chopper",
-     "Burger Please",
-     "Mosquito"
+     "",
+     "Lumber Chopper"
     ],
     [
+     "Burger Please",
+     "Mosquito",
      "Bulldozer Master",
      "Downhill Racer",
-     "Dinosaur Universe",
+     "Dinosaur Universe"
+    ],
+    [
      "Snake Clash",
      "XP Hero"
-    ],
-    []
+    ]
    ]
   }
  ]
