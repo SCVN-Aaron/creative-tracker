@@ -1,12 +1,14 @@
 {
- "updated": "2026-12-28T06:30:00Z",
+ "updated": "2026-12-30T03:00:00Z",
  "title": "Tài nguyên Creative · Việt Nam — chu kỳ 4 tuần",
  "weeks": [
   "2026-12-14",
   "2026-12-21",
   "2026-12-28",
   "2027-01-04",
-  "2027-01-11"
+  "2027-01-11",
+  "2027-01-18",
+  "2027-01-25"
  ],
  "quota": {
   "creator": 12,
@@ -22,7 +24,9 @@
     "Phản hồi",
     "Themepark Manager",
     "Phản hồi",
-    ""
+    "Bulldozer Master",
+    "Phản hồi",
+    "Themepark Manager"
    ]
   },
   {
@@ -33,7 +37,9 @@
     "Bulldozer Master",
     "Bulldozer Master",
     "Bulldozer Master",
-    ""
+    "Bulldozer Master",
+    "Bulldozer Master",
+    "Bulldozer Master"
    ]
   },
   {
@@ -44,7 +50,9 @@
     "Fantasy X Hunter",
     "Prison Life",
     "Spinminer",
-    ""
+    "Dragon Burst",
+    "Fantasy X Hunter",
+    "My Fish Shop"
    ]
   },
   {
@@ -55,7 +63,9 @@
     "Snake Clash",
     "Snake Clash",
     "Snake Clash",
-    ""
+    "Dragon Burst",
+    "Prison Life",
+    "Snake Clash"
    ]
   },
   {
@@ -66,7 +76,9 @@
     "Cube Fever 3D",
     "Arrow Fever",
     "Snake Clash",
-    ""
+    "Snake Clash",
+    "Snake Clash",
+    "Arrow Fever"
    ]
   },
   {
@@ -77,7 +89,9 @@
     "Banner",
     "Snake Clash",
     "Banner",
-    ""
+    "Snake Clash",
+    "Banner",
+    "Snake Clash"
    ]
   },
   {
@@ -88,7 +102,9 @@
     "Banner",
     "Pizza Ready",
     "Banner",
-    ""
+    "Fantasy X Hunter",
+    "Banner",
+    "Pizza Ready"
    ]
   },
   {
@@ -99,6 +115,8 @@
     "XP Hero",
     "Banner",
     "Pizza Ready",
+    "Banner",
+    "XP Hero",
     "Banner"
    ]
   },
@@ -110,6 +128,8 @@
     "Snake Clash",
     "Banner",
     "Fantasy X Hunter",
+    "Banner",
+    "Snake Clash",
     "Banner"
    ]
   },
@@ -121,7 +141,9 @@
     "Nightfall Defense",
     "Portal Quest",
     "Forge & Fortune",
-    "The Miasma:Idle Survival"
+    "The Miasma:Idle Survival",
+    "Oki Squad",
+    "Forge & Fortune"
    ]
   },
   {
@@ -132,7 +154,9 @@
     "Bulldozer Master",
     "XP Hero",
     "XP Hero",
-    ""
+    "Bulldozer Master",
+    "Bulldozer Master",
+    "XP Hero"
    ]
   },
   {
@@ -143,7 +167,9 @@
     "XP Hero",
     "Bulldozer Master",
     "Bulldozer Master",
-    ""
+    "XP Hero",
+    "XP Hero",
+    "Bulldozer Master"
    ]
   },
   {
@@ -154,7 +180,9 @@
     "XP Hero",
     "Bulldozer Master",
     "Bulldozer Master",
-    ""
+    "Dinosaur Universe",
+    "XP Hero",
+    "Bulldozer Master"
    ]
   },
   {
@@ -165,7 +193,9 @@
     "Bulldozer Master",
     "Captain of Space",
     "XP Hero",
-    ""
+    "Shark Universe",
+    "Bulldozer Master",
+    "Captain of Space"
    ]
   },
   {
@@ -176,7 +206,9 @@
     "Hypereels",
     "Hypereels",
     "Hypereels",
-    ""
+    "Hypereels",
+    "Hypereels",
+    "Hypereels"
    ]
   },
   {
@@ -187,7 +219,9 @@
     "Hypereels",
     "Hypereels",
     "Hypereels",
-    ""
+    "Hypereels",
+    "Hypereels",
+    "Hypereels"
    ]
   },
   {
@@ -198,7 +232,9 @@
     "Social marketing",
     "Social marketing",
     "Social marketing",
-    ""
+    "Social marketing",
+    "Social marketing",
+    "Social marketing"
    ]
   },
   {
@@ -209,18 +245,22 @@
     "Social marketing",
     "Social marketing",
     "Social marketing",
-    ""
+    "Social marketing",
+    "Social marketing",
+    "Social marketing"
    ]
   },
   {
    "name": "Elliot",
-   "role": "crm",
+   "role": "ai",
    "cells": [
     "CRM",
     "CRM",
     "CRM",
-    "CRM",
-    ""
+    "XP Hero",
+    "Bulldozer Master",
+    "XP Hero",
+    "XP Hero"
    ]
   }
  ],
@@ -231,8 +271,10 @@
     "My Fish Shop · Mosquito · 엄마찾아탕탕탕 · Downhill Racer",
     "Cafe Life · Cube Fever 3D · Office Life",
     "Farm Manager · ASMR Rainbow Jelly · My Supermarket · Master Hospital",
-    "My Fish Shop · Coffee Break · Mosquito · Dragon Burst · Downhill Racer",
-    "Cafe Life"
+    "Upside Down · Coffee Break · Mosquito · Dragon Burst · Downhill Racer",
+    "Cafe Life · Dessert Factory · Paper Delivery Boy · Office Life · Heli Hog Hunt",
+    "My Cruise World · Downhill Racer · Mosquito · My Sweet Bakery · Master Hospital",
+    "Cafe Life · Car Dealer Idle · Paper Delivery Boy · ASMR Rainbow Jelly · My Supermarket"
    ]
   },
   {
@@ -242,7 +284,9 @@
     "Cube Fever 3D · Smash Down · Shopping Empire",
     "My Food Street · Goldvale Mines · FarmTale · Terminal Master",
     "Prison Life · Burger Please · Crab Life · Target Smash · Shopping Empire",
-    "Farm Manager"
+    "Farm Manager · Shark Universe · Rush Attack · Smash Down · Awesome Park",
+    "Prison Life · Burger Please · Shopping Empire · Target Smash · Crab Life",
+    "Farm Manager · Shark Universe · Rush Attack · Terminal Master · My Food Street"
    ]
   },
   {
@@ -252,7 +296,9 @@
     "Grow Glow Slime · Ant Kingdom · WaterPark Boys",
     "Hit and Run · Burger Simulator · Dino King · My Dream Store",
     "Spinminer · Hotel Manager · Outlets Rush · Frozia · Grow Glow Slime",
-    "Ant Kingdom"
+    "Ant Kingdom · Lumber Chopper · Captain of Space · WaterPark Boys · Whack Stack",
+    "Spinminer · Grow Glow Slime · Outlets Rush · Art Drawing · Burger Simulator",
+    "Ant Kingdom · Lumber Chopper · Hit and Run · My Dream Store · Dino King"
    ]
   }
  ],
@@ -260,6 +306,8 @@
   {
    "name": "Ruelle",
    "by": [
+    "",
+    "Anthony",
     "",
     "Anthony",
     "",
@@ -297,13 +345,32 @@
     ],
     [
      "Pizza Ready",
-     "Bulldozer Master"
+     "Bulldozer Master",
+     "Suzy's Restaurant",
+     "Fantasy X Hunter",
+     "XP Hero"
+    ],
+    [
+     "Arrow Fever",
+     "Shark Universe",
+     "Bulldozer Master",
+     "Pizza Ready",
+     "XP Hero"
+    ],
+    [
+     "Lumber Chopper",
+     "Bulldozer Master",
+     "Pizza Ready",
+     "Suzy's Restaurant",
+     "Snake Clash"
     ]
    ]
   },
   {
    "name": "Quinne",
    "by": [
+    "",
+    "Tilda",
     "",
     "Tilda",
     "",
@@ -341,7 +408,24 @@
     ],
     [
      "Snake Clash",
-     "XP Hero"
+     "XP Hero",
+     "Themepark Manager",
+     "Idle Oil Empire",
+     "Bulldozer Master"
+    ],
+    [
+     "Paper Delivery Boy",
+     "Prison Life",
+     "XP Hero",
+     "Snake Clash",
+     "Bulldozer Master"
+    ],
+    [
+     "Snake Clash",
+     "Themepark Manager",
+     "XP Hero",
+     "Fantasy X Hunter",
+     "Dinosaur Universe"
     ]
    ]
   }
